@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Phonon's launcher icon: the avatar's particle cloud.
+"""Generate Lilim's launcher icon: the avatar's particle cloud.
 
 A dense, roughly circular swarm: a bright core slightly off centre, thousands of
 points thinning outward into a diffuse edge, with a faint bloom underneath. Cyan

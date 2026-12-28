@@ -1,4 +1,4 @@
-Fixes a regression that broke the workload Phonon exists for: prompts long
+Fixes a regression that broke the workload Lilim exists for: prompts long
 enough to take more than two minutes of prefill were disconnected before the
 first token. The stall watchdog now times a blocked write rather than a quiet
 socket, so a backend that is still thinking is left alone, and the upstream read

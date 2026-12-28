@@ -12,13 +12,13 @@ plugins {
 }
 
 android {
-    namespace = "org.phononai.app"
+    namespace = "org.lilim.app"
     compileSdk = 37
     compileSdkMinor = 1
     ndkVersion = "30.0.16248370"
 
     defaultConfig {
-        applicationId = "org.phononai.app"
+        applicationId = "org.lilim.app"
         // 29 (Android 10) rather than 31: the app targets phones that still have
         // useful life, and nothing here needs an API newer than Q at load time.
         // Every API above 29 is behind a Build.VERSION guard.
@@ -33,11 +33,11 @@ android {
 
         // The CPU features the shipped native build needs. Empty for the normal
         // GGML_CPU_ALL_VARIANTS build, which carries a backend for every ARMv8
-        // level; a single-ISA build sets -Pphonon.requiredCpuFeatures=dotprod and
+        // level; a single-ISA build sets -Plilim.requiredCpuFeatures=dotprod and
         // the app then refuses to start on a phone that lacks it. See
         // CpuFeatures.kt / NativeRequirements.
         val requiredFeatures: String =
-            (project.findProperty("phonon.requiredCpuFeatures") as String?).orEmpty()
+            (project.findProperty("lilim.requiredCpuFeatures") as String?).orEmpty()
         buildConfigField("String", "NATIVE_REQUIRED_CPU_FEATURES", "\"$requiredFeatures\"")
 
         // Which llama.cpp this build carries. ENGINE_REV is read from the pinned
@@ -129,7 +129,7 @@ dependencies {
 // packages; the /debug/evict route is guarded by BuildConfig.DEBUG.
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
-        variant.packaging.jniLibs.excludes.add("lib/arm64-v8a/libphonon-fadvise.so")
+        variant.packaging.jniLibs.excludes.add("lib/arm64-v8a/liblilim-fadvise.so")
     }
 }
 
@@ -166,7 +166,7 @@ val versionChangelogFile: File = rootProject.projectDir.parentFile?.resolve(chan
     ?: file("../../$changelogPath")
 val generateVersionChangelog = tasks.register<GenerateVersionChangelog>("generateVersionChangelog") {
     changelogFiles.from(versionChangelogFile)
-    outputDir.set(layout.buildDirectory.dir("generated/phononChangelog/res"))
+    outputDir.set(layout.buildDirectory.dir("generated/lilimChangelog/res"))
 }
 androidComponents {
     onVariants { variant ->
@@ -214,7 +214,7 @@ tasks.register<JavaExec>("gatewayProbe") {
     description = "Exercise the gateway registration client against a live gateway."
     dependsOn("compileDebugUnitTestKotlin")
     classpath = tasks.named<Test>("testDebugUnitTest").get().classpath
-    mainClass.set("org.phononai.app.GatewayProbe")
+    mainClass.set("org.lilim.app.GatewayProbe")
     args = listOf(
         (project.findProperty("gatewayUrl") as String?) ?: "http://127.0.0.1:4001",
         (project.findProperty("nodeApiBase") as String?) ?: "http://host.docker.internal:18099/v1",
@@ -234,5 +234,5 @@ tasks.register<JavaExec>("ollamaShim") {
     description = "Serve the Ollama-compatible /api routes on the JVM for client tests."
     dependsOn("compileDebugUnitTestKotlin")
     classpath = tasks.named<Test>("testDebugUnitTest").get().classpath
-    mainClass.set("org.phononai.app.OllamaShimServer")
+    mainClass.set("org.lilim.app.OllamaShimServer")
 }

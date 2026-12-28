@@ -1,4 +1,4 @@
-# Building Phonon
+# Building Lilim AI
 
 This document describes how the Android app is built from source, with enough
 detail for a contributor or an F-Droid buildserver to reproduce an APK.
@@ -12,7 +12,7 @@ app/                                   Gradle project root (settings.gradle.kts)
   app/
     build.gradle.kts                    applicationId, ndkVersion, versionCode/Name
     src/main/AndroidManifest.xml
-    src/main/java/org/phononai/app/...
+    src/main/java/org/lilim/app/...
     src/main/cpp/                       CMake project for the fadvise shim
       CMakeLists.txt
       fadvise.c
@@ -23,8 +23,8 @@ app/                                   Gradle project root (settings.gradle.kts)
 
 | Field          | Value                                            |
 |----------------|--------------------------------------------------|
-| applicationId  | `org.phononai.app`                               |
-| namespace      | `org.phononai.app`                               |
+| applicationId  | `org.lilim.app`                               |
+| namespace      | `org.lilim.app`                               |
 | compileSdk     | 37.1                                             |
 | targetSdk      | 35                                               |
 | minSdk         | 31 (Android 12)                                  |
@@ -49,7 +49,7 @@ app/                                   Gradle project root (settings.gradle.kts)
 
 ## Native code: llama.cpp / ggml
 
-Phonon bundles the llama.cpp inference engine. **F-Droid requires that every
+Lilim AI bundles the llama.cpp inference engine. **F-Droid requires that every
 native object be built from source on their buildserver** — prebuilt `.so` files
 are not acceptable, and the current repo's `app/app/src/main/jniLibs/` approach
 (locally built, then copied in by `app/sync-native.sh`) does **not** satisfy this.
@@ -125,9 +125,9 @@ F-Droid- and GitHub-signed APKs to have different signatures.
 
 ## Validation before submitting
 
-    fdroid rewritemeta org.phononai.app     # normalise the YAML
-    fdroid lint org.phononai.app            # metadata lint
-    fdroid build -v -l org.phononai.app     # reproduce the build locally
+    fdroid rewritemeta org.lilim.app     # normalise the YAML
+    fdroid lint org.lilim.app            # metadata lint
+    fdroid build -v -l org.lilim.app     # reproduce the build locally
 
 Then confirm the built APK contains the llama.cpp/ggml shared objects built by
 the local toolchain (not copied), and that no `.so` under `src/main/jniLibs/`

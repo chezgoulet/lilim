@@ -1,4 +1,4 @@
-# Submitting Phonon to F-Droid
+# Submitting Lilim AI to F-Droid
 
 The metadata file next to this page is the complete submission. It has been
 checked with `fdroid lint` from fdroidserver 2.4.5 against fdroiddata's own
@@ -14,15 +14,15 @@ terminal.
 # 1. Fork https://gitlab.com/fdroid/fdroiddata (web UI), then:
 git clone git@gitlab.com:<your-user>/fdroiddata.git
 cd fdroiddata
-git checkout -b com.phononai.app
+git checkout -b org.lilim.app
 
 # 2. Add the metadata exactly as it is in this repository
-cp <path-to>/docs/fdroiddata/com.phononai.app.yml metadata/com.phononai.app.yml
+cp <path-to>/docs/fdroiddata/org.lilim.app.yml metadata/org.lilim.app.yml
 
 # 3. Commit and push
-git add metadata/com.phononai.app.yml
-git commit -m "New app: Phonon (org.phononai.app)"
-git push -u origin com.phononai.app
+git add metadata/org.lilim.app.yml
+git commit -m "New app: Lilim AI (org.lilim.app)"
+git push -u origin org.lilim.app
 ```
 
 Then open a merge request against `fdroid/fdroiddata` from that branch, using
@@ -31,9 +31,9 @@ the description below.
 ## Merge request description
 
 ```
-New app: Phonon — org.phononai.app
+New app: Lilim AI — org.lilim.app
 
-Phonon turns an Android phone into an inference server for local agents. It runs
+Lilim AI turns an Android phone into an inference server for local agents. It runs
 a pinned llama.cpp build as a foreground service and exposes an
 OpenAI-compatible API on the LAN.
 
@@ -51,8 +51,8 @@ GitHub matches a rebuild of the tag in all 120 non-signature entries, so the
 - NDK: 30.0.16248370 (stable r30) — please tell me if the buildserver cannot
   fetch it
 
-Release: https://github.com/chezgoulet/phonon/releases/tag/v0.1.18
-Reproducibility: https://github.com/chezgoulet/phonon/blob/main/docs/REPRODUCIBLE.md
+Release: https://github.com/chezgoulet/lilim/releases/tag/v0.1.18
+Reproducibility: https://github.com/chezgoulet/lilim/blob/main/docs/REPRODUCIBLE.md
 ```
 
 ## If the buildserver cannot reproduce the APK

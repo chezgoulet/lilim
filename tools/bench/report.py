@@ -269,7 +269,7 @@ def _stats_table(rows_stats):
 
 def render_markdown(summary):
     out = []
-    out.append("# Phonon sustained-load benchmark summary")
+    out.append("# Lilim sustained-load benchmark summary")
     out.append("")
     out.append("Generated: %s" % summary["generated_at"])
     out.append("")

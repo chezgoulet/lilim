@@ -19,14 +19,14 @@
         tools:ignore="ProtectedPermissions" />
 
     <application
-        android:name=".PhononApplication"
+        android:name=".LilimApplication"
         android:allowBackup="false"
         android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Phonon"
+        android:label="Lilim AI"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Phonon"
+        android:theme="@style/Theme.Lilim"
         android:usesCleartextTraffic="true">
 
         <activity
@@ -39,7 +39,7 @@
         </activity>
 
         <service
-            android:name=".PhononService"
+            android:name=".LilimService"
             android:exported="false"
             android:foregroundServiceType="dataSync|specialUse">
             <property
@@ -56,7 +56,7 @@
         </receiver>
 
         <receiver
-            android:name=".PhononDeviceAdmin"
+            android:name=".LilimDeviceAdmin"
             android:description="@string/device_admin_description"
             android:exported="true"
             android:label="@string/device_admin_label"

@@ -1,4 +1,4 @@
-# Draft GitHub Actions release workflow for Phonon.
+# Draft GitHub Actions release workflow for Lilim.
 # Target path in the repo: .github/workflows/release.yml
 #
 # On a pushed tag it: checks out (with submodules), enforces a monotonically
@@ -34,7 +34,7 @@ concurrency:
 
 env:
   # Pin the NDK to stable r30. Keep this in lockstep with
-  # app/app/build.gradle.kts (ndkVersion) and fdroiddata/…/com.phononai.app.yml (ndk:).
+  # app/app/build.gradle.kts (ndkVersion) and fdroiddata/…/org.lilim.app.yml (ndk:).
   ANDROID_NDK_VERSION: '30.0.16248370'
 
 jobs:
@@ -162,7 +162,7 @@ jobs:
         id: named
         run: |
           set -euo pipefail
-          OUT="phonon-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-arm64-v8a.apk"
+          OUT="lilim-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}-arm64-v8a.apk"
           cp "${{ steps.apk.outputs.path }}" "$OUT"
           echo "out=$OUT" >> "$GITHUB_OUTPUT"
 
@@ -190,7 +190,7 @@ jobs:
         uses: softprops/action-gh-release@v3.0.6
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          name: Phonon ${{ steps.ver.outputs.name }}
+          name: Lilim ${{ steps.ver.outputs.name }}
           body_path: ${{ runner.temp }}/notes.txt
           files: |
             ${{ steps.named.outputs.out }}
@@ -207,14 +207,14 @@ jobs:
       # GITHUB_TOKEN cannot be. SITE_DISPATCH_TOKEN is optional by design: the
       # site also runs on a daily schedule, so a missing token costs the site a
       # few hours, not a release. See docs/RELEASE.md.
-      - name: Notify the site repository (phononai.org)
+      - name: Notify the site repository (lilim.org)
         env:
           SITE_DISPATCH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
           if [ -z "${SITE_DISPATCH_TOKEN}" ]; then
-            echo "::warning::SITE_DISPATCH_TOKEN is not set; skipping the phononai.org dispatch. The site will pick ${TAG} up on its daily schedule. See docs/RELEASE.md."
+            echo "::warning::SITE_DISPATCH_TOKEN is not set; skipping the lilim.org dispatch. The site will pick ${TAG} up on its daily schedule. See docs/RELEASE.md."
             exit 0
           fi
           # A failed dispatch is a warning, not a failure: the release is
@@ -224,9 +224,9 @@ jobs:
               -H "Accept: application/vnd.github+json" \
               -H "Authorization: Bearer ${SITE_DISPATCH_TOKEN}" \
               -H "X-GitHub-Api-Version: 2022-11-28" \
-              https://api.github.com/repos/chezgoulet/phononai.org/dispatches \
+              https://api.github.com/repos/chezgoulet/lilim.org/dispatches \
               -d "{\"event_type\":\"app-release\",\"client_payload\":{\"tag\":\"${TAG}\"}}"; then
-            echo "dispatched app-release for ${TAG} to chezgoulet/phononai.org"
+            echo "dispatched app-release for ${TAG} to chezgoulet/lilim.org"
           else
-            echo "::warning::could not dispatch app-release for ${TAG} to chezgoulet/phononai.org; the site will catch up on its daily schedule."
+            echo "::warning::could not dispatch app-release for ${TAG} to chezgoulet/lilim.org; the site will catch up on its daily schedule."
           fi

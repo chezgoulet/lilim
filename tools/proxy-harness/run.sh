@@ -45,7 +45,7 @@ if [ -z "${KOTLINC:-}" ]; then
 fi
 
 echo "compiling ApiServer.kt"
-"$KOTLINC" -nowarn "$REPO/app/app/src/main/java/org/phononai/app/ApiServer.kt" \
+"$KOTLINC" -nowarn "$REPO/app/app/src/main/java/org/lilim/app/ApiServer.kt" \
   "$HERE/stubs" -include-runtime -d "$BUILD/harness.jar" 2>&1 | grep -v JAVA_TOOL_OPTIONS
 [ -f "$BUILD/harness.jar" ] || { echo "compile failed"; exit 2; }
 

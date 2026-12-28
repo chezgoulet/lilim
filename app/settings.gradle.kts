@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "phonon-app"
+rootProject.name = "lilim-app"
 include(":app")
