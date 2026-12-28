@@ -8,7 +8,7 @@ set -uo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PY="${PYTHON:-python3}"
-TMP="$(mktemp -d "${TMPDIR:-/tmp}/phonon-selftest.XXXXXX")"
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/lilim-selftest.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 fail=0
 pass=0

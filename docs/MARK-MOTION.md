@@ -6,7 +6,7 @@ The motion rules are in `ui/avatar/MarkMotion.kt`, with tests in
 it, or add `#light`). The renders are `preview/mark-motion.png` and
 `preview/mark-motion-light.png`.
 
-`PhononApp.kt` was not edited because another change is in flight there.
+`LilimApp.kt` was not edited because another change is in flight there.
 Apply the diff below once that change lands.
 
 ## API
@@ -21,21 +21,21 @@ MarkView(context)                          // (context, attrs) also works from X
 ```
 
 `MarkState` mirrors `AvatarKind` one for one: AvatarKind is private to
-PhononApp.kt, so the view has its own enum. System reduced motion
+LilimApp.kt, so the view has its own enum. System reduced motion
 (`ANIMATOR_DURATION_SCALE == 0`) is read on attach and on every state change.
 It needs no wiring.
 
-## Call-site diff (`app/app/src/main/java/org/phononai/app/ui/PhononApp.kt`)
+## Call-site diff (`app/app/src/main/java/org/lilim/app/ui/LilimApp.kt`)
 
 ```diff
 @@ imports
--import org.phononai.app.ui.avatar.AvatarView
+-import org.lilim.app.ui.avatar.AvatarView
 +import androidx.compose.ui.graphics.toArgb
-+import org.phononai.app.ui.avatar.MarkPalette
-+import org.phononai.app.ui.avatar.MarkState
-+import org.phononai.app.ui.avatar.MarkView
-+import org.phononai.app.ui.avatar.MotionStyle
-+import org.phononai.app.ui.theme.LocalPalette
++import org.lilim.app.ui.avatar.MarkPalette
++import org.lilim.app.ui.avatar.MarkState
++import org.lilim.app.ui.avatar.MarkView
++import org.lilim.app.ui.avatar.MotionStyle
++import org.lilim.app.ui.theme.LocalPalette
 
 @@ ServeScreen, the Row under BenchLockup()
 -            // AvatarView draws the particle body at 0.32 × the shorter side.

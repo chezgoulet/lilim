@@ -17,7 +17,7 @@
     "tier_threads": 4
   },
   "app": {
-    "package": "org.phononai.app",
+    "package": "org.lilim.app",
     "version_name": "0.3.0",
     "version_code": 3
   },

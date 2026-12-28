@@ -54,8 +54,8 @@ differ.
 Two clean builds at **different absolute paths**, same commit:
 
 ```sh
-git clone --recurse-submodules https://github.com/chezgoulet/phonon.git /tmp/a
-git clone --recurse-submodules https://github.com/chezgoulet/phonon.git /tmp/b
+git clone --recurse-submodules https://github.com/chezgoulet/lilim.git /tmp/a
+git clone --recurse-submodules https://github.com/chezgoulet/lilim.git /tmp/b
 for d in /tmp/a /tmp/b; do
   ( cd "$d" && PHONON_NATIVE_BUILD="$d/.native" ./app/build-native.sh )
   ( cd "$d" && ./app/gradlew -p app assembleRelease )
@@ -100,7 +100,7 @@ the only entries that differed between builds were the native libraries.
 The release APK is signed with the project key:
 
 ```
-CN=Chez Goulet, OU=Phonon, O=ChezGoulet.Org, L=Windsor, ST=VT, C=US
+CN=Chez Goulet, OU=Lilim AI, O=ChezGoulet.Org, L=Windsor, ST=VT, C=US
 SHA-256: 3ba90e38603769e78fc6fbad6cdf3b3a104527491ec4d5dff52b9ea14ce42837
 ```
 

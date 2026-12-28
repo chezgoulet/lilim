@@ -1,15 +1,15 @@
-# Releasing Phonon
+# Releasing Lilim AI
 
 Current release process for **v0.3.0** (versionCode **23**, versionName
 **0.3.0**). The published release is
-<https://github.com/chezgoulet/phonon/releases/tag/v0.3.0>, carrying
-`phonon-0.3.0-23-arm64-v8a.apk` (39,216,403 bytes, SHA-256
+<https://github.com/chezgoulet/lilim/releases/tag/v0.3.0>, carrying
+`lilim-0.3.0-23-arm64-v8a.apk` (39,216,403 bytes, SHA-256
 `5f4cfd12268179e6ba48223c5b2f609d46c7ce04f4cd34f10a30a0cd1728daeb`) and its
 `SHA256SUMS`.
 
 ## What this is
 
-Phonon turns an Android phone into an OpenAI-compatible inference node on your
+Lilim AI turns an Android phone into an OpenAI-compatible inference node on your
 own network. The phone owns the model and the server; a gateway on any machine
 routes to one or more phones; an agent runs on a host and cannot tell the
 difference from any other OpenAI endpoint.
@@ -84,14 +84,14 @@ weights are downloaded by the user and carry their own licences.
    workflow uses that file as the release body.
 5. Tag the commit on `main`:
 
-       git tag -a v0.3.0 -m "Phonon 0.3.0"
+       git tag -a v0.3.0 -m "Lilim AI 0.3.0"
        git push origin v0.3.0
 
 6. The workflow checks out the submodule, installs the pinned NDK, builds
    llama.cpp from the pinned submodule (`./app/build-native.sh`), runs Gradle,
    enforces `tag == versionName` and monotonic `versionCode`, signs the release
    APK, verifies it with `apksigner`, and attaches
-   `phonon-<versionName>-<versionCode>-arm64-v8a.apk` plus a `SHA256SUMS` file
+   `lilim-<versionName>-<versionCode>-arm64-v8a.apk` plus a `SHA256SUMS` file
    covering it to the published GitHub release (the action creates a non-draft
    release).
 7. Verify after the run: `apksigner verify --print-certs` on the attached APK,
@@ -99,7 +99,7 @@ weights are downloaded by the user and carry their own licences.
    clean device and confirm `/health` reports `ready` and a completion returns
    content.
 8. The last workflow step sends a `repository_dispatch` to
-   `chezgoulet/phononai.org` so the site regenerates against this tag. Nothing
+   `chezgoulet/lilim.org` so the site regenerates against this tag. Nothing
    to do by hand — unless the step warns that the token is missing, in which
    case see below. The dispatch is best-effort: the release is already
    published, and the site has a daily rebuild as backstop.
@@ -114,7 +114,7 @@ Five secrets, and only the first four are required.
 | `PHONON_KEYSTORE_PASSWORD` | unlocking the keystore | the build fails |
 | `PHONON_KEY_ALIAS` | selecting the signing key | the build fails |
 | `PHONON_KEY_PASSWORD` | unlocking the signing key | the build fails |
-| `SITE_DISPATCH_TOKEN` | telling phononai.org to rebuild | the release still publishes; the step warns |
+| `SITE_DISPATCH_TOKEN` | telling lilim.org to rebuild | the release still publishes; the step warns |
 
 ### SITE_DISPATCH_TOKEN
 
@@ -127,7 +127,7 @@ in and has no rights on another one.
 Create a **fine-grained personal access token** for the site repository only:
 
 - Resource owner: `chezgoulet`.
-- Repository access: **only** `chezgoulet/phononai.org`.
+- Repository access: **only** `chezgoulet/lilim.org`.
 - Permissions: **Contents: Read and write**. Nothing else — the dispatch endpoint
   is the only thing it is used for, and this is why it is fine-grained rather
   than a classic token: a classic token scoped to one repo still carries every
@@ -136,7 +136,7 @@ Create a **fine-grained personal access token** for the site repository only:
   falls back to its daily schedule — a quiet degradation, which is why the
   warning is in the step rather than silence.
 
-Store it as the secret `SITE_DISPATCH_TOKEN` on `chezgoulet/phonon`.
+Store it as the secret `SITE_DISPATCH_TOKEN` on `chezgoulet/lilim`.
 
 **Both failure modes are warnings, on purpose.** An absent token, or a dispatch
 the site refuses, leaves the release published and exits zero. The release has

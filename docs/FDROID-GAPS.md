@@ -23,7 +23,7 @@ blockers recorded there are closed in the repository.
   installs the pinned NDK, builds the native artifacts, derives the version,
   enforces tag/version and monotonicity, decodes the keystore, signs and
   verifies the APK, and attaches
-  `phonon-<versionName>-<versionCode>-arm64-v8a.apk` plus `SHA256SUMS` to the
+  `lilim-<versionName>-<versionCode>-arm64-v8a.apk` plus `SHA256SUMS` to the
   published GitHub release. It succeeded for v0.3.0.
 - **Default branch.** `main` and `testing` carry the release work; the metadata,
   workflow and wrapper are on the default branch.
@@ -43,7 +43,7 @@ blockers recorded there are closed in the repository.
    smoke is a single pass, not a benchmark. Re-run benchmarks before publishing
    figures measured with a different NDK.
 2. **The metadata submission is not yet made.** The draft is at
-   [`fdroiddata/com.phononai.app.yml`](fdroiddata/com.phononai.app.yml) and is
+   [`fdroiddata/org.lilim.app.yml`](fdroiddata/org.lilim.app.yml) and is
    versioned with the app at 0.3.0/23. It passes `fdroid lint` (fdroidserver
    2.4.5, against fdroiddata's own `config/categories.yml`) with no findings.
    The merge request steps and its description are in

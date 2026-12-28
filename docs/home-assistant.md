@@ -1,14 +1,14 @@
 # Home Assistant, without an integration
 
-Home Assistant's **built-in Ollama integration** can use a Phonon node as its
+Home Assistant's **built-in Ollama integration** can use a Lilim AI node as its
 conversation agent (and, on recent versions, as an AI Task backend). Nothing is
 installed on the HA side beyond the integration that ships with core: add it,
 paste `http://<phone>:8080`, paste the node key, pick the model.
 
-This document covers what Phonon implements, how to add it, and what is
+This document covers what Lilim AI implements, how to add it, and what is
 deliberately missing.
 
-## What Phonon implements
+## What Lilim AI implements
 
 Thin adapters over the existing llama-server backend. There is no second
 inference path and no second model.

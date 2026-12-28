@@ -1,14 +1,14 @@
-# Phonon
+# Lilim AI
 
 **Old phones as inference servers for local agentic AI.**
 
-Phonon turns spare Android phones into a private, OpenAI-compatible inference
+Lilim AI turns spare Android phones into a private, OpenAI-compatible inference
 pool on your LAN. The pool's parallelism is the number of phones. Adding a phone
 adds a worker, not speed: a two-phone pool runs two tasks at once, each at one
 phone's pace. [Adding a phone](docs/multi-node.md) covers provisioning, the
 gateway entries and what failover does and does not do.
 
-This is a ground-up rebuild. The previous Phonon (2026) was a broad project with
+This is a ground-up rebuild. The previous Lilim AI (2026) was a broad project with
 a Go coordinator, an NPU story and an e-waste framing. It is retired. What
 survives is the measurement discipline and a small amount of code.
 
@@ -56,7 +56,7 @@ Kiosk, thermal pause and resume, an on-device benchmark and device-report export
 are implemented; the Device Owner path needs a device with no accounts
 configured and says so when it cannot be used.
 
-Released: **[v0.3.0](https://github.com/chezgoulet/phonon/releases/tag/v0.3.0)**
+Released: **[v0.3.0](https://github.com/chezgoulet/lilim/releases/tag/v0.3.0)**
 (versionCode 23). The release carries
 `phonon-0.3.0-23-arm64-v8a.apk` (39,216,403 bytes, SHA-256
 `5f4cfd12268179e6ba48223c5b2f609d46c7ce04f4cd34f10a30a0cd1728daeb`) and its

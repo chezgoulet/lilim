@@ -254,7 +254,7 @@ LISTEN      0      0       [::ffff:127.0.0.1]:8080                     *:*
 The listener was not rebound and the server was not restarted. Logcat:
 
 ```text
-10-17 16:58:49.420 20297 20389 W Phonon  : settings rejected: bind_address requires api_key
+10-17 16:58:49.420 20297 20389 W Lilim AI  : settings rejected: bind_address requires api_key
 ```
 
 ### 3. Key set, then `bind_address=0.0.0.0`
@@ -316,14 +316,14 @@ Server: llama.cpp
 Logcat for the two restarts (key on loopback, then key on `0.0.0.0`):
 
 ```text
-10-17 16:58:49.627 20297 20414 I Phonon  : server settings changed; restarting llama-server
-10-17 16:58:49.936 20297 20414 I Phonon  : starting .../libllama-server.so ... --host 127.0.0.1 --port 8081 ... -lm mmap --api-key ***
-10-17 16:58:49.953 20297 20422 I Phonon  : API listening on 127.0.0.1:8080
-10-17 16:58:51.981 20297 20421 I Phonon  : ready after 2s, pid=20416
-10-17 16:58:52.211 20297 20414 I Phonon  : server settings changed; restarting llama-server
-10-17 16:58:52.525 20297 20414 I Phonon  : starting .../libllama-server.so ... --host 0.0.0.0 --port 8081 ... -lm mmap --api-key ***
-10-17 16:58:52.555 20297 20453 I Phonon  : API listening on 0.0.0.0:8080
-10-17 16:58:54.587 20297 20452 I Phonon  : ready after 2s, pid=20443
+10-17 16:58:49.627 20297 20414 I Lilim AI  : server settings changed; restarting llama-server
+10-17 16:58:49.936 20297 20414 I Lilim AI  : starting .../libllama-server.so ... --host 127.0.0.1 --port 8081 ... -lm mmap --api-key ***
+10-17 16:58:49.953 20297 20422 I Lilim AI  : API listening on 127.0.0.1:8080
+10-17 16:58:51.981 20297 20421 I Lilim AI  : ready after 2s, pid=20416
+10-17 16:58:52.211 20297 20414 I Lilim AI  : server settings changed; restarting llama-server
+10-17 16:58:52.525 20297 20414 I Lilim AI  : starting .../libllama-server.so ... --host 0.0.0.0 --port 8081 ... -lm mmap --api-key ***
+10-17 16:58:52.555 20297 20453 I Lilim AI  : API listening on 0.0.0.0:8080
+10-17 16:58:54.587 20297 20452 I Lilim AI  : ready after 2s, pid=20443
 ```
 
 The key never appears in logs: the launch line masks it as `--api-key ***`.
@@ -371,10 +371,10 @@ LISTEN      0      0       [::ffff:127.0.0.1]:8080                     *:*
 Logcat:
 
 ```text
-10-17 16:58:54.994 20297 20414 I Phonon  : server settings changed; restarting llama-server
-10-17 16:58:55.325 20297 20414 I Phonon  : starting .../libllama-server.so ... --host 127.0.0.1 --port 8081 ... -lm mmap
-10-17 16:58:55.358 20297 20479 I Phonon  : API listening on 127.0.0.1:8080
-10-17 16:58:57.386 20297 20478 I Phonon  : ready after 2s, pid=20473
+10-17 16:58:54.994 20297 20414 I Lilim AI  : server settings changed; restarting llama-server
+10-17 16:58:55.325 20297 20414 I Lilim AI  : starting .../libllama-server.so ... --host 127.0.0.1 --port 8081 ... -lm mmap
+10-17 16:58:55.358 20297 20479 I Lilim AI  : API listening on 127.0.0.1:8080
+10-17 16:58:57.386 20297 20478 I Lilim AI  : ready after 2s, pid=20473
 ```
 
 The final stored settings were verified on the device: `bind_address` is
@@ -649,22 +649,22 @@ removed from the host; the device's `api_key` value is empty.
 ### Logcat for the run
 
 ```text
-18:03:20.070 Phonon : API stopped 127.0.0.1:8080
-18:03:20.075 Phonon : API listening on 0.0.0.0:8080
-18:03:20.079 Phonon : server settings changed; restarting llama-server
-18:03:22.466 Phonon : ready after 2s, pid=29868
-18:03:22.797 Phonon : API stopped 0.0.0.0:8080
-18:03:22.798 Phonon : API listening on 127.0.0.1:8080
-18:03:22.800 Phonon : server settings changed; restarting llama-server
-18:03:25.177 Phonon : ready after 2s, pid=29898
-18:03:25.406 Phonon : API stopped 127.0.0.1:8080
-18:03:25.411 Phonon : API listening on 0.0.0.0:8080
-18:03:25.419 Phonon : server settings changed; restarting llama-server
-18:03:27.803 Phonon : ready after 2s, pid=29924
-18:03:28.185 Phonon : API stopped 0.0.0.0:8080
-18:03:28.190 Phonon : API listening on 127.0.0.1:8080
-18:03:31.091 Phonon : ready after 2s, pid=29953
-18:03:31.346 Phonon : settings rejected: bind_address requires api_key
+18:03:20.070 Lilim AI : API stopped 127.0.0.1:8080
+18:03:20.075 Lilim AI : API listening on 0.0.0.0:8080
+18:03:20.079 Lilim AI : server settings changed; restarting llama-server
+18:03:22.466 Lilim AI : ready after 2s, pid=29868
+18:03:22.797 Lilim AI : API stopped 0.0.0.0:8080
+18:03:22.798 Lilim AI : API listening on 127.0.0.1:8080
+18:03:22.800 Lilim AI : server settings changed; restarting llama-server
+18:03:25.177 Lilim AI : ready after 2s, pid=29898
+18:03:25.406 Lilim AI : API stopped 127.0.0.1:8080
+18:03:25.411 Lilim AI : API listening on 0.0.0.0:8080
+18:03:25.419 Lilim AI : server settings changed; restarting llama-server
+18:03:27.803 Lilim AI : ready after 2s, pid=29924
+18:03:28.185 Lilim AI : API stopped 0.0.0.0:8080
+18:03:28.190 Lilim AI : API listening on 127.0.0.1:8080
+18:03:31.091 Lilim AI : ready after 2s, pid=29953
+18:03:31.346 Lilim AI : settings rejected: bind_address requires api_key
 ```
 
 The `API stopped` line is the old listening socket closing; the next line is

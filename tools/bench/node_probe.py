@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""node_probe.py - health check and single-generation probe for one Phonon
+"""node_probe.py - health check and single-generation probe for one Lilim
 phone node (an OpenAI-compatible llama.cpp server). Python 3 stdlib only.
 
 Subcommands

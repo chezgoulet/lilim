@@ -1,4 +1,4 @@
-Phonon device report
+Lilim AI device report
 generated_at: 2026-10-17T23:19:10.938896Z
 
 device:
@@ -12,7 +12,7 @@ device:
   tier: S (Qwen3.5-2B Q4_K_M, 32768 context, 4 threads)
 
 app:
-  package: org.phononai.app
+  package: org.lilim.app
   version: 0.3.0 (3)
 
 model:

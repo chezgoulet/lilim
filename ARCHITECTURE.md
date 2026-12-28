@@ -65,7 +65,7 @@ more context than they are worth at this size.
 
 ## Decision 4: the app is the product; kiosk mode replaces the ROM
 
-Phonon ships as an Android app under Apache 2.0, run as a Device Owner in Lock
+Lilim AI ships as an Android app under Apache 2.0, run as a Device Owner in Lock
 Task (kiosk) mode. The stripped-GrapheneOS ROM is on the back burner
 indefinitely.
 

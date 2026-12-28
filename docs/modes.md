@@ -2,7 +2,7 @@
 
 Decision, 2026-11-19.
 
-Phonon's job is to give people tools. That means more than one way to serve a
+Lilim AI's job is to give people tools. That means more than one way to serve a
 model — one phone alone, a drawer of phones behind a router, a phone plus a PC —
 and it means each of those ways says what it costs before it runs. We do not
 pick the topology for the user and we do not call one of them best. We price

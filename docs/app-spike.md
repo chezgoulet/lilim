@@ -40,11 +40,11 @@ app/
     └── src/main/
         ├── AndroidManifest.xml
         ├── jni/probe.c
-        ├── jniLibs/arm64-v8a/libphonon_probe.so
-        ├── jniLibs/x86_64/libphonon_probe.so
-        ├── java/dev/phonon/spike/
+        ├── jniLibs/arm64-v8a/liblilim_probe.so
+        ├── jniLibs/x86_64/liblilim_probe.so
+        ├── java/dev/lilim/spike/
         │   ├── MainActivity.kt
-        │   ├── PhononService.kt
+        │   ├── LilimService.kt
         │   ├── HealthServer.kt
         │   ├── HealthState.kt
         │   └── BootReceiver.kt
@@ -53,11 +53,11 @@ app/
 
 - Kotlin, `minSdk 31`, `targetSdk 35`, `compileSdk 35`, JVM target 17.
 - `probe.c` is a PIE executable built with NDK 30 for `x86_64` and
-  `arm64-v8a`, renamed `libphonon_probe.so` so Android treats it as a native
+  `arm64-v8a`, renamed `liblilim_probe.so` so Android treats it as a native
   library and extracts it. It prints `PHONON_PROBE_OK`, its ABI and its pid to
   stdout, and its `argv[0]` to stderr.
-- `PhononService` is a foreground service of type `specialUse`. It acquires
-  `PARTIAL_WAKE_LOCK` (`PhononProbe::exec-spike`), execs the extracted probe
+- `LilimService` is a foreground service of type `specialUse`. It acquires
+  `PARTIAL_WAKE_LOCK` (`LilimProbe::exec-spike`), execs the extracted probe
   with `ProcessBuilder`, drains stdout and stderr on separate threads, records
   the exit code and result, and starts a loopback HTTP server.
 - `HealthServer` binds `127.0.0.1:8080` only and serves `GET /health`.
@@ -117,17 +117,17 @@ The two build commands are wrapped by `app/build-probe.sh`:
 NDK=$HOME/Android/Sdk/ndk/30.0.16138531
 TC=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin
 $TC/x86_64-linux-android31-clang -O2 -fPIE -pie \
-  -o app/app/src/main/jniLibs/x86_64/libphonon_probe.so app/app/src/main/jni/probe.c
+  -o app/app/src/main/jniLibs/x86_64/liblilim_probe.so app/app/src/main/jni/probe.c
 $TC/aarch64-linux-android31-clang -O2 -fPIE -pie \
-  -o app/app/src/main/jniLibs/arm64-v8a/libphonon_probe.so app/app/src/main/jni/probe.c
-chmod 755 app/app/src/main/jniLibs/*/libphonon_probe.so
+  -o app/app/src/main/jniLibs/arm64-v8a/liblilim_probe.so app/app/src/main/jni/probe.c
+chmod 755 app/app/src/main/jniLibs/*/liblilim_probe.so
 ```
 
 Result:
 
 ```
-app/src/main/jniLibs/arm64-v8a/libphonon_probe.so: ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked, interpreter /system/bin/linker64
-app/src/main/jniLibs/x86_64/libphonon_probe.so:    ELF 64-bit LSB pie executable, x86-64, dynamically linked, interpreter /system/bin/linker64
+app/src/main/jniLibs/arm64-v8a/liblilim_probe.so: ELF 64-bit LSB pie executable, ARM aarch64, dynamically linked, interpreter /system/bin/linker64
+app/src/main/jniLibs/x86_64/liblilim_probe.so:    ELF 64-bit LSB pie executable, x86-64, dynamically linked, interpreter /system/bin/linker64
 ```
 
 The arm64 build is 16 KiB page aligned (`LOAD ... Align 0x4000`), which matters
@@ -136,7 +136,7 @@ for Android 15 devices. Its only dependencies are `libdl.so` and `libc.so`.
 ### Build
 
 ```bash
-cd $HOME/phonon/app
+cd $HOME/lilim/app
 GRADLE=$(find $HOME/.gradle/wrapper/dists/gradle-8.12.1-bin -name gradle -type f | head -1)
 $GRADLE --no-daemon --console=plain assembleDebug
 ```
@@ -149,7 +149,7 @@ BUILD SUCCESSFUL in 6s
 APK:
 
 ```
-$HOME/phonon/app/app/build/outputs/apk/debug/app-debug.apk
+$HOME/lilim/app/app/build/outputs/apk/debug/app-debug.apk
 2,348,971 bytes
 sha256 0245e39e618b1b55d036767d19fd2363476396cefcc6e32cc82ebabf04fd0875
 ```
@@ -157,8 +157,8 @@ sha256 0245e39e618b1b55d036767d19fd2363476396cefcc6e32cc82ebabf04fd0875
 Contents include both ABIs:
 
 ```
-lib/x86_64/libphonon_probe.so     6680
-lib/arm64-v8a/libphonon_probe.so  7368
+lib/x86_64/liblilim_probe.so     6680
+lib/arm64-v8a/liblilim_probe.so  7368
 ```
 
 The manifest in the built APK has `extractNativeLibs=true`, `minSdk 31`,
@@ -168,18 +168,18 @@ The manifest in the built APK has `extractNativeLibs=true`, `minSdk 31`,
 
 ```bash
 adb -s emulator-5554 install -r -t \
-  $HOME/phonon/app/app/build/outputs/apk/debug/app-debug.apk
+  $HOME/lilim/app/app/build/outputs/apk/debug/app-debug.apk
 adb -s emulator-5554 logcat -c
-adb -s emulator-5554 shell am start -W -n dev.phonon.spike/.MainActivity
+adb -s emulator-5554 shell am start -W -n dev.lilim.spike/.MainActivity
 ```
 
 ```
 Performing Streamed Install
 Success
-Starting: Intent { cmp=dev.phonon.spike/.MainActivity }
+Starting: Intent { cmp=dev.lilim.spike/.MainActivity }
 Status: ok
 LaunchState: COLD
-Activity: dev.phonon.spike/.MainActivity
+Activity: dev.lilim.spike/.MainActivity
 TotalTime: 842
 WaitTime: 848
 Complete
@@ -188,23 +188,23 @@ Complete
 ### Logcat
 
 ```bash
-adb -s emulator-5554 logcat -d -s PhononProbe
+adb -s emulator-5554 logcat -d -s LilimProbe
 ```
 
 ```
-I PhononProbe: wake lock acquired: PhononProbe::exec-spike
-I PhononProbe: health endpoint listening on 127.0.0.1:8080
-I PhononProbe: nativeLibraryDir=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64
-I PhononProbe: probe=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/libphonon_probe.so exists=true isFile=true canExecute=true size=6680
-I PhononProbe: exit_code=0
-I PhononProbe: abi=x86_64 pid=3315
-I PhononProbe: stdout:
-I PhononProbe: PHONON_PROBE_OK
-I PhononProbe: PHONON_PROBE_ABI=x86_64
-I PhononProbe: PHONON_PROBE_PID=3315
-I PhononProbe: stderr:
-I PhononProbe: PHONON_PROBE_ARGV0=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/libphonon_probe.so
-I PhononProbe: RESULT exec_ok=true exit_code=0 abi=x86_64 pid=3315
+I LilimProbe: wake lock acquired: LilimProbe::exec-spike
+I LilimProbe: health endpoint listening on 127.0.0.1:8080
+I LilimProbe: nativeLibraryDir=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64
+I LilimProbe: probe=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/liblilim_probe.so exists=true isFile=true canExecute=true size=6680
+I LilimProbe: exit_code=0
+I LilimProbe: abi=x86_64 pid=3315
+I LilimProbe: stdout:
+I LilimProbe: PHONON_PROBE_OK
+I LilimProbe: PHONON_PROBE_ABI=x86_64
+I LilimProbe: PHONON_PROBE_PID=3315
+I LilimProbe: stderr:
+I LilimProbe: PHONON_PROBE_ARGV0=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/liblilim_probe.so
+I LilimProbe: RESULT exec_ok=true exit_code=0 abi=x86_64 pid=3315
 ```
 
 ### Health endpoint
@@ -215,7 +215,7 @@ curl -s http://127.0.0.1:8080/health
 ```
 
 ```json
-{"exec_ok":true,"exit_code":0,"stdout":"PHONON_PROBE_OK\nPHONON_PROBE_ABI=x86_64\nPHONON_PROBE_PID=3315\n","stderr":"PHONON_PROBE_ARGV0=\/data\/app\/~~vjApcuHlC53JpoQdCGqUzQ==\/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==\/lib\/x86_64\/libphonon_probe.so\n","abi":"x86_64","pid":3315,"service_started_at":"2026-10-17T12:47:33.406338-04:00"}
+{"exec_ok":true,"exit_code":0,"stdout":"PHONON_PROBE_OK\nPHONON_PROBE_ABI=x86_64\nPHONON_PROBE_PID=3315\n","stderr":"PHONON_PROBE_ARGV0=\/data\/app\/~~vjApcuHlC53JpoQdCGqUzQ==\/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==\/lib\/x86_64\/liblilim_probe.so\n","abi":"x86_64","pid":3315,"service_started_at":"2026-10-17T12:47:33.406338-04:00"}
 ```
 
 `GET /health` returned `HTTP/1.1 200 OK`; any other path returns 404. The
@@ -227,8 +227,8 @@ is why it no longer exists when the request is served.
 ```bash
 adb -s emulator-5554 shell input keyevent KEYCODE_HOME
 sleep 60
-adb -s emulator-5554 shell dumpsys activity services | grep -A3 phonon
-adb -s emulator-5554 shell dumpsys power | grep -i phonon
+adb -s emulator-5554 shell dumpsys activity services | grep -A3 lilim
+adb -s emulator-5554 shell dumpsys power | grep -i lilim
 curl -s http://127.0.0.1:8080/health
 ```
 
@@ -241,13 +241,13 @@ topResumedActivity=ActivityRecord{... com.google.android.apps.nexuslauncher/.Nex
 Service after 60 seconds:
 
 ```
-* ServiceRecord{def422f u0 dev.phonon.spike/.PhononService c:dev.phonon.spike}
-  intent={cmp=dev.phonon.spike/.PhononService}
-  packageName=dev.phonon.spike
-  processName=dev.phonon.spike
+* ServiceRecord{def422f u0 dev.lilim.spike/.LilimService c:dev.lilim.spike}
+  intent={cmp=dev.lilim.spike/.LilimService}
+  packageName=dev.lilim.spike
+  processName=dev.lilim.spike
   ...
   isForeground=true foregroundId=1 types=0x40000000
-  foregroundNoti=Notification(channel=phonon-probe ... flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE ...)
+  foregroundNoti=Notification(channel=lilim-probe ... flags=ONGOING_EVENT|NO_CLEAR|FOREGROUND_SERVICE ...)
   createTime=-1m8s48ms
   startRequested=true delayedStop=false stopIfKilled=false
 ```
@@ -255,7 +255,7 @@ Service after 60 seconds:
 Wake lock after 60 seconds:
 
 ```
-PARTIAL_WAKE_LOCK  'PhononProbe::exec-spike' ACQ=-1m8s43ms LONG (uid=10209 pid=3292)
+PARTIAL_WAKE_LOCK  'LilimProbe::exec-spike' ACQ=-1m8s43ms LONG (uid=10209 pid=3292)
 ```
 
 The health endpoint still returned `exec_ok: true` with the same result.
@@ -266,11 +266,11 @@ The extracted probe is a real file, owned by `system`, in the app's native
 library directory:
 
 ```bash
-adb shell "ls -lZ /data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/"
+adb shell "ls -lZ /data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64/"
 ```
 
 ```
--rwxr-xr-x 1 system system u:object_r:apk_data_file:s0  6680 1981-01-01 01:01 libphonon_probe.so
+-rwxr-xr-x 1 system system u:object_r:apk_data_file:s0  6680 1981-01-01 01:01 liblilim_probe.so
 ```
 
 The `/data` mount allows execution:
@@ -286,7 +286,7 @@ the probe started were unrelated `search` denials on `/data/tests`
 affect the exit code.
 
 This is distinctly different from executing a file in the app's writable data
-directory (`/data/data/dev.phonon.spike/`), which Android 10+ blocks. The
+directory (`/data/data/dev.lilim.spike/`), which Android 10+ blocks. The
 native library directory is the supported location for this.
 
 ### Boot receiver
@@ -298,25 +298,25 @@ early. Once delivered:
 ```bash
 adb -s emulator-5554 reboot
 # wait for sys.boot_completed=1
-adb -s emulator-5554 logcat -d -s PhononProbe
+adb -s emulator-5554 logcat -d -s LilimProbe
 ```
 
 ```
-I PhononProbe: boot receiver started foreground service
-I PhononProbe: wake lock acquired: PhononProbe::exec-spike
-I PhononProbe: health endpoint listening on 127.0.0.1:8080
-I PhononProbe: nativeLibraryDir=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.phonon.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64
-I PhononProbe: probe=.../lib/x86_64/libphonon_probe.so exists=true isFile=true canExecute=true size=6680
-I PhononProbe: exit_code=0
-I PhononProbe: PHONON_PROBE_OK
-I PhononProbe: PHONON_PROBE_ABI=x86_64
-I PhononProbe: PHONON_PROBE_PID=2736
-I PhononProbe: RESULT exec_ok=true exit_code=0 abi=x86_64 pid=2736
+I LilimProbe: boot receiver started foreground service
+I LilimProbe: wake lock acquired: LilimProbe::exec-spike
+I LilimProbe: health endpoint listening on 127.0.0.1:8080
+I LilimProbe: nativeLibraryDir=/data/app/~~vjApcuHlC53JpoQdCGqUzQ==/dev.lilim.spike-UMhHiZWyI8zDh-Twn5Thkg==/lib/x86_64
+I LilimProbe: probe=.../lib/x86_64/liblilim_probe.so exists=true isFile=true canExecute=true size=6680
+I LilimProbe: exit_code=0
+I LilimProbe: PHONON_PROBE_OK
+I LilimProbe: PHONON_PROBE_ABI=x86_64
+I LilimProbe: PHONON_PROBE_PID=2736
+I LilimProbe: RESULT exec_ok=true exit_code=0 abi=x86_64 pid=2736
 ```
 
 `dumpsys activity services` showed the service foreground with
 `mAllowStart_noBinding=BOOT_COMPLETED`, and `dumpsys power` showed
-`PhononProbe::exec-spike` held. The health endpoint returned `exec_ok: true`
+`LilimProbe::exec-spike` held. The health endpoint returned `exec_ok: true`
 with a new `service_started_at`.
 
 ## What this proves, and what it does not
@@ -334,7 +334,7 @@ Proven:
 - The arm64 artifact builds, is 16 KiB aligned, and **executed on a stock Pixel
   7** (`panther`, Android 17 / SDK 37, arm64-v8a): logcat recorded
   `RESULT exec_ok=true exit_code=0 abi=arm64-v8a`, stdout `PHONON_PROBE_OK`, and
-  argv0 inside `/data/app/.../lib/arm64/libphonon_probe.so`. `GET /health`
+  argv0 inside `/data/app/.../lib/arm64/liblilim_probe.so`. `GET /health`
   returned `exec_ok: true` with the arm64 ABI. The only difference from the
   emulator run is the ABI.
 
@@ -353,7 +353,7 @@ Not proven here:
 
 ## Consequence for the architecture
 
-Adopt the small design: the Phonon app is a foreground service that execs a
+Adopt the small design: the Lilim AI app is a foreground service that execs a
 bundled, measured `llama-server` and supervises it. It does not need to embed
 llama.cpp through JNI or own the HTTP layer, templates, streaming and tool-call
 parsing.

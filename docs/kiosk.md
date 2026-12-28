@@ -4,7 +4,7 @@ Date: 2026-10-17
 Branch: `feat/kiosk`
 Scope decision: [`scope.md`](scope.md)
 
-Phonon runs as a **Device Owner** on a dedicated phone. Device Owner is policy,
+Lilim AI runs as a **Device Owner** on a dedicated phone. Device Owner is policy,
 not a custom ROM: Lock Task Mode pins the app, the battery-optimisation
 exemption keeps the inference service alive, and two user restrictions make the
 appliance harder to destabilise in the field.
@@ -26,7 +26,7 @@ The HTTP API and the settings semantics are unchanged by kiosk mode.
 The admin component is:
 
 ```
-org.phononai.app/.PhononDeviceAdmin
+org.lilim.app/.LilimDeviceAdmin
 ```
 
 It is declared in the manifest with `android.permission.BIND_DEVICE_ADMIN`, a
@@ -96,17 +96,17 @@ Prerequisites:
 
 ```bash
 adb -s <serial> install -r app/app/build/outputs/apk/debug/app-debug.apk
-adb -s <serial> shell dpm set-device-owner org.phononai.app/.PhononDeviceAdmin
+adb -s <serial> shell dpm set-device-owner org.lilim.app/.LilimDeviceAdmin
 adb -s <serial> shell dpm list-owners
 ```
 
 A successful `list-owners` contains:
 
 ```
-User 0: admin=ComponentInfo{org.phononai.app/org.phononai.app.PhononDeviceAdmin}
+User 0: admin=ComponentInfo{org.lilim.app/org.lilim.app.LilimDeviceAdmin}
 ```
 
-Then open Phonon → **Settings → Kiosk / appliance mode**:
+Then open Lilim AI → **Settings → Kiosk / appliance mode**:
 
 - **Device Owner: yes** is the precondition for the controls.
 - **Enter kiosk** applies both user restrictions, pins the activity, and asks
@@ -130,9 +130,9 @@ Minimum payload shape:
 ```json
 {
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME":
-    "org.phononai.app/.PhononDeviceAdmin",
+    "org.lilim.app/.LilimDeviceAdmin",
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_DOWNLOAD_LOCATION":
-    "https://github.com/<org>/phonon/releases/download/<tag>/app-debug.apk",
+    "https://github.com/<org>/lilim/releases/download/<tag>/app-debug.apk",
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_PACKAGE_CHECKSUM":
     "<base64url SHA-256 of the APK>",
   "android.app.extra.PROVISIONING_DEVICE_ADMIN_SIGNATURE_CHECKSUM":
@@ -172,12 +172,12 @@ kiosk, check the vendor setting as well.
 
 | Vendor | Setting path (names vary by version) |
 |---|---|
-| Pixel / AOSP | Settings → Apps → Phonon → App battery usage → **Unrestricted** |
-| Samsung (One UI) | Settings → Battery → Background usage limits → **Never sleeping apps** → add Phonon; turn off **Put unused apps to sleep** |
-| Xiaomi / Redmi (MIUI, HyperOS) | Settings → Apps → Manage apps → Phonon → **Battery saver → No restrictions**; enable **Autostart**; lock Phonon in Recents |
-| OnePlus / Oppo / Realme (OxygenOS, ColorOS) | Settings → Battery → **App battery management** → Phonon → allow background activity; turn off **Sleep standby optimization**; enable **Auto-launch** |
-| Huawei / Honor (EMUI, MagicOS) | Settings → Battery → **App launch** → Phonon → manage manually; allow secondary and background launches |
-| Vivo (OriginOS/Funtouch) | Settings → Battery → **Background power consumption management** → Phonon → allow; enable auto-start |
+| Pixel / AOSP | Settings → Apps → Lilim AI → App battery usage → **Unrestricted** |
+| Samsung (One UI) | Settings → Battery → Background usage limits → **Never sleeping apps** → add Lilim AI; turn off **Put unused apps to sleep** |
+| Xiaomi / Redmi (MIUI, HyperOS) | Settings → Apps → Manage apps → Lilim AI → **Battery saver → No restrictions**; enable **Autostart**; lock Lilim AI in Recents |
+| OnePlus / Oppo / Realme (OxygenOS, ColorOS) | Settings → Battery → **App battery management** → Lilim AI → allow background activity; turn off **Sleep standby optimization**; enable **Auto-launch** |
+| Huawei / Honor (EMUI, MagicOS) | Settings → Battery → **App launch** → Lilim AI → manage manually; allow secondary and background launches |
+| Vivo (OriginOS/Funtouch) | Settings → Battery → **Background power consumption management** → Lilim AI → allow; enable auto-start |
 
 On a pinned appliance the app is normally in the foreground, so the vendor
 cleaner matters most across a reboot or after an unexpected unpin. Keep the
@@ -191,7 +191,7 @@ Vulkan backend parks the GPU and inference hangs. Two mechanisms cover it:
 
 1. **Activity**: `FLAG_KEEP_SCREEN_ON` while `/health` state is `ready`
    (generating included). Kiosk mode keeps the activity visible.
-2. **Service**: `PARTIAL_WAKE_LOCK` named `Phonon::llama-server` for the life
+2. **Service**: `PARTIAL_WAKE_LOCK` named `Lilim AI::llama-server` for the life
    of the foreground service, so the CPU keeps running when the activity is
    not visible.
 
@@ -205,9 +205,9 @@ With the server `ready`, the activity window reported `fl=KEEP_SCREEN_ON` and
 `dumpsys power` listed:
 
 ```
-PARTIAL_WAKE_LOCK      'Phonon::llama-server' ...
+PARTIAL_WAKE_LOCK      'Lilim AI::llama-server' ...
 SCREEN_BRIGHT_WAKE_LOCK 'WindowManager/displayId:0' ON_AFTER_RELEASE ...
-    ws=WorkSource{10415 org.phononai.app}
+    ws=WorkSource{10415 org.lilim.app}
 ```
 
 After `KEYCODE_HOME` the launcher became focused, the
@@ -234,7 +234,7 @@ Telegram and Pocket Casts accounts, and `pm list users` showed one user. The
 exact command and error:
 
 ```
-$ adb -s <device-serial> shell dpm set-device-owner org.phononai.app/.PhononDeviceAdmin
+$ adb -s <device-serial> shell dpm set-device-owner org.lilim.app/.LilimDeviceAdmin
 
 Exception occurred while executing 'set-device-owner':
 java.lang.IllegalStateException: Not allowed to set the device owner because there are already some accounts on the device.

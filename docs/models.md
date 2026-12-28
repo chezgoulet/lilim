@@ -1,6 +1,6 @@
 # Model families: Qwen3.5 and Gemma 4
 
-Phonon serves both families from the same engine. Qwen3.5 is the default
+Lilim AI serves both families from the same engine. Qwen3.5 is the default
 because it is faster on the reference phone. Gemma 4 is a first-class option
 for its multimodal path and its own tool format; the picker shows the measured
 cost next to it. The user chooses; the app recommends.
@@ -8,7 +8,7 @@ cost next to it. The user chooses; the app recommends.
 The catalog is a JSON document —
 [`assets/catalog.json`](../app/app/src/main/assets/catalog.json) — and it is the
 single source of truth for model data. `ModelCatalog.kt` loads and parses it at
-startup (`PhononApplication`); the Models screen, Setup and the RAM-tier
+startup (`LilimApplication`); the Models screen, Setup and the RAM-tier
 defaults all read that one object, and there are no model names or URLs
 elsewhere in the UI. **Edit the JSON to change the catalog, not the Kotlin.**
 The table below is a rendering of that file and is kept in step with it by

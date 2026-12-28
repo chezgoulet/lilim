@@ -63,7 +63,7 @@ curl -X POST http://127.0.0.1:8080/model/download \
 
 # switch to it
 curl -X POST http://127.0.0.1:8080/settings \
-  -d '{"model_path":"/data/user/0/org.phononai.app/files/models/Qwen3.5-2B-Q4_K_M.gguf","alias":"qwen3.5-2b"}'
+  -d '{"model_path":"/data/user/0/org.lilim.app/files/models/Qwen3.5-2B-Q4_K_M.gguf","alias":"qwen3.5-2b"}'
 ```
 
 ## Context window on 8 GB

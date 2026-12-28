@@ -2,7 +2,7 @@
 
 Decision, 2026-10-17.
 
-Phonon ships as an **Android app**, distributed under Apache 2.0, run as a
+Lilim AI ships as an **Android app**, distributed under Apache 2.0, run as a
 **Device Owner in kiosk mode**. The stripped-GrapheneOS ROM is on the back
 burner indefinitely: it was a performance idea, and policy now solves it. If a
 ROM ever happens, it is a reference implementation, not the product.
@@ -78,7 +78,7 @@ it, and it is the single highest-leverage feature for adoption.
 1. No Google accounts, no secondary users (accounts can be removed without a
    factory reset).
 2. Install the APK.
-3. `adb shell dpm set-device-owner org.phononai.app/.PhononDeviceAdmin`
+3. `adb shell dpm set-device-owner org.lilim.app/.LilimDeviceAdmin`
 
 Bulk deployment later uses **QR provisioning**: a payload scanned during initial
 setup installs the app and sets Device Owner. Provisioning scripts and per-OEM
