@@ -37,7 +37,7 @@ the repository.
    (`30.0.16138531`), so re-run the benchmarks before publishing figures
    measured with a different NDK.
 2. **The metadata has not been submitted.** The draft is at
-   [`fdroiddata/com.phononai.app.yml`](fdroiddata/com.phononai.app.yml) and is
+   [`fdroiddata/org.lilim.app.yml`](fdroiddata/org.lilim.app.yml) and is
    versioned with the app. It passes `fdroid lint` (fdroidserver 2.4.5, against
    fdroiddata's own `config/categories.yml`) with no findings. The merge request
    steps and its description are in

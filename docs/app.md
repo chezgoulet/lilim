@@ -1,4 +1,4 @@
-# Phonon app v0
+# Lilim AI app v0
 
 Date: 2026-10-17
 Branch: `feat/app-v0`
@@ -61,9 +61,9 @@ not loopback, an API key is mandatory and both the operator port and the
 ### Files
 
 ```
-app/app/src/main/java/org/phononai/app/
+app/app/src/main/java/org/lilim/app/
 ├── MainActivity.kt       state, temperature, decode t/s, start/stop, download, settings
-├── PhononService.kt      foreground service, wake lock, thermal policy, download orchestration
+├── LilimService.kt      foreground service, wake lock, thermal policy, download orchestration
 ├── ServerManager.kt      exec, readiness, supervision, exponential backoff, ring buffer
 ├── KeepWarm.kt           idle keepalive beats + client request tracking
 ├── DebugEvict.kt         debug-only JNI posix_fadvise shim for POST /debug/evict
@@ -114,7 +114,7 @@ Arguments are built from settings on every launch:
 ```
 -m <model> -c 2048 -t 4 -np 1 -fa on --jinja --reasoning off
 --alias gemma-4-e2b --host <bind_address> --port 8081
---log-file /data/user/0/org.phononai.app/files/logs/llama-server.log
+--log-file /data/user/0/org.lilim.app/files/logs/llama-server.log
 -lm <mmap|mlock|none>
 [--api-key <key>]
 ```
@@ -206,19 +206,19 @@ additive capability fields:
 `name value`), authenticated like the other control routes while `/health`
 stays open:
 
-- `phonon_requests_total`, `phonon_requests_in_flight`, `phonon_queue_depth`,
-  `phonon_queue_estimated_wait_seconds`
-- `phonon_tokens_in_total`, `phonon_tokens_out_total` — from llama-server
+- `lilim_requests_total`, `lilim_requests_in_flight`, `lilim_queue_depth`,
+  `lilim_queue_estimated_wait_seconds`
+- `lilim_tokens_in_total`, `lilim_tokens_out_total` — from llama-server
   `usage` or `timings` (`prompt_tokens`/`prompt_n`, `completion_tokens`/`predicted_n`)
-- `phonon_ttft_seconds`, `phonon_ttft_samples_total` — proxy-measured first
+- `lilim_ttft_seconds`, `lilim_ttft_samples_total` — proxy-measured first
   streamed content token, or `timings.prompt_ms` for a non-streaming response
-- `phonon_decode_tokens_per_second`, `phonon_prompt_tokens_per_second` — last
+- `lilim_decode_tokens_per_second`, `lilim_prompt_tokens_per_second` — last
   `timings.predicted_per_second` / `prompt_per_second` reported by the engine
-- `phonon_slot_cache_hits_total` (responses with `timings.cache_n > 0`) and
-  `phonon_slot_cache_tokens_total` (`cache_n` tokens reused)
-- `phonon_battery_temperature_celsius`,
-  `phonon_battery_state_of_charge_percent`, `phonon_thermal_status`,
-  `phonon_thermal_paused`
+- `lilim_slot_cache_hits_total` (responses with `timings.cache_n > 0`) and
+  `lilim_slot_cache_tokens_total` (`cache_n` tokens reused)
+- `lilim_battery_temperature_celsius`,
+  `lilim_battery_state_of_charge_percent`, `lilim_thermal_status`,
+  `lilim_thermal_paused`
 
 A quantity llama-server has not reported yet is omitted, never rendered as a
 hard-coded zero; non-finite samples are omitted too. A streaming response
@@ -226,7 +226,7 @@ without `stream_options.include_usage` may have no token/timing fields; then
 the counters stay unchanged for it.
 
 Ollama `/api/chat` traffic shares the completion slot and its finished requests
-count in `phonon_requests_total`, but its translated NDJSON relay is not scanned
+count in `lilim_requests_total`, but its translated NDJSON relay is not scanned
 like the `/v1` proxy. Token counters, TTFT, decode/prefill rates and slot-cache
 metrics therefore exclude `/api/chat` traffic rather than inventing values for
 it.
@@ -260,7 +260,7 @@ Health state machine: `loading`, `ready`, `restarting`, `thermal_pause`,
 ### Thermal policy
 
 `ThermalMonitor` reads `BatteryManager.EXTRA_TEMPERATURE` from the sticky
-`ACTION_BATTERY_CHANGED` broadcast every 30 s. Policy in `PhononService`:
+`ACTION_BATTERY_CHANGED` broadcast every 30 s. Policy in `LilimService`:
 
 - if not paused and `temp >= thermal_stop_c` (default 45 °C) and the operator
   wants the server: stop the server, state `thermal_pause`;
@@ -290,7 +290,7 @@ and the next start is refused with a visible error. See [`lan.md`](lan.md).
 
 On the first launch after a `versionCode` upgrade the app shows a wrapping
 change dialog titled "What changed in <versionName>" with the release note text
-and **Release notes** (`https://github.com/chezgoulet/phonon/releases/tag/v<versionName>`)
+and **Release notes** (`https://github.com/chezgoulet/lilim/releases/tag/v<versionName>`)
 and **Dismiss** buttons. Dismissing records the versionCode permanently; a fresh
 install (no earlier recorded versionCode) shows nothing.
 
@@ -327,7 +327,7 @@ BUILD SUCCESSFUL in 13s
 ### 1. assembleDebug and APK size
 
 ```
-$HOME/phonon/app/app/build/outputs/apk/debug/app-debug.apk
+$HOME/lilim/app/app/build/outputs/apk/debug/app-debug.apk
 56,419,651 bytes
 sha256 d7d9acd2e06322bb36d21200890b1f855745991bebe0be80143f7ceecda10184
 ```
@@ -349,18 +349,18 @@ A stripped release build would be smaller; that was not built or claimed.
 ### 2. Uninstall / install
 
 ```
-$ adb -s <device-serial> uninstall dev.phonon.spike
+$ adb -s <device-serial> uninstall dev.lilim.spike
 Failure [DELETE_FAILED_INTERNAL_ERROR]
 $ adb -s <device-serial> install -r -t .../app-debug.apk
 Performing Streamed Install
 Success
-$ adb -s <device-serial> shell pm list packages | grep phonon
-package:org.phononai.app
+$ adb -s <device-serial> shell pm list packages | grep lilim
+package:org.lilim.app
 ```
 
-The uninstall failed because `dev.phonon.spike` was already absent on this
+The uninstall failed because `dev.lilim.spike` was already absent on this
 unit (the earlier spike APK had been removed); the failure is reported rather
-than hidden. No `dev.phonon.spike` package remains.
+than hidden. No `dev.lilim.spike` package remains.
 
 The final APK (with the API-31 foreground-service guard and the stricter
 downloader range check) was installed after the last rebuild; installing while
@@ -395,14 +395,14 @@ Final progress JSON:
 ```json
 {"active":false,"done":true,"bytes":2841481184,"total":2841481184,"error":null,
  "url":"http://127.0.0.1:9001/gemma-4-E2B-it-Q4_0.gguf",
- "dest":"/data/user/0/org.phononai.app/files/models/gemma-4-E2B-it-Q4_0.gguf",
+ "dest":"/data/user/0/org.lilim.app/files/models/gemma-4-E2B-it-Q4_0.gguf",
  "started_at_ms":1792257486679}
 ```
 
 File on the device:
 
 ```
-$ adb -s <device-serial> shell "run-as org.phononai.app ls -l files/models files/logs"
+$ adb -s <device-serial> shell "run-as org.lilim.app ls -l files/models files/logs"
 files/models:
 -rw------- 1 u0_a415 u0_a415 2841481184 2026-10-17 13:19 gemma-4-E2B-it-Q4_0.gguf
 files/logs:
@@ -431,7 +431,7 @@ curl -sS http://127.0.0.1:8080/health
 HTTP status was 200. While the model was loading the same endpoint returned
 503 with `"state":"loading"`; with the server stopped it returned 503 with
 `"state":"stopped"`. The foreground service held
-`PARTIAL_WAKE_LOCK 'Phonon::llama-server'`; the server's `oom_score_adj` was
+`PARTIAL_WAKE_LOCK 'Lilim AI::llama-server'`; the server's `oom_score_adj` was
 `200`, which is the foreground-service band (a plain background process would
 be much higher).
 
@@ -516,7 +516,7 @@ process):
 
 ```bash
 PID=$(curl -s http://127.0.0.1:8080/health | python3 -c 'import sys,json;print(json.load(sys.stdin)["pid"])')
-adb -s <device-serial> shell "run-as org.phononai.app sh -c \"kill -9 $PID\""
+adb -s <device-serial> shell "run-as org.lilim.app sh -c \"kill -9 $PID\""
 # poll /health until state=ready AND pid != $PID
 ```
 
@@ -622,11 +622,11 @@ $ adb -s <device-serial> shell 'dumpsys window | grep isKeyguardShowing'
 $ adb -s <device-serial> shell 'locksettings verify --old ""'
 User has a lock credential, but old credential was not provided
 $ adb -s <device-serial> shell \
-    'run-as org.phononai.app ls files/models'
-run-as: couldn't stat /data/user/0/org.phononai.app: No such file or directory
+    'run-as org.lilim.app ls files/models'
+run-as: couldn't stat /data/user/0/org.lilim.app: No such file or directory
 $ adb -s <device-serial> shell \
-    'am start-foreground-service -n org.phononai.app/.PhononService'
-Starting service: Intent { cmp=org.phononai.app/.PhononService }
+    'am start-foreground-service -n org.lilim.app/.LilimService'
+Starting service: Intent { cmp=org.lilim.app/.LilimService }
 Error: Not found; no service started.
 ```
 
@@ -792,12 +792,12 @@ Content-Length: 21
 ```
 
 The native shim is also excluded from release packaging (`assembleRelease`
-contains no `libphonon-fadvise.so`).
+contains no `liblilim-fadvise.so`).
 
 Debug response:
 
 ```json
-{"evicted":true,"path":"/data/user/0/org.phononai.app/files/models/gemma-4-E2B-it-Q4_0.gguf","bytes":2841481184}
+{"evicted":true,"path":"/data/user/0/org.lilim.app/files/models/gemma-4-E2B-it-Q4_0.gguf","bytes":2841481184}
 ```
 
 `"evicted":true` means the kernel accepted the advice (errno 0). It does **not**
@@ -828,10 +828,10 @@ first 8-token request after this cold-cache restart was still fast — 2.875 s,
 
 ```bash
 PID=$(curl -s http://127.0.0.1:8080/health | python3 -c 'import sys,json;print(json.load(sys.stdin)["pid"])')
-adb -s <device-serial> shell "run-as org.phononai.app cat /proc/$PID/status" | grep -E 'VmRSS|RssFile'
+adb -s <device-serial> shell "run-as org.lilim.app cat /proc/$PID/status" | grep -E 'VmRSS|RssFile'
 curl -sS -X POST http://127.0.0.1:8080/debug/evict
 sleep 3
-adb -s <device-serial> shell "run-as org.phononai.app cat /proc/$PID/status" | grep -E 'VmRSS|RssFile'
+adb -s <device-serial> shell "run-as org.lilim.app cat /proc/$PID/status" | grep -E 'VmRSS|RssFile'
 curl -sS -o /tmp/a.json -w 'wall=%{time_total}\n' http://127.0.0.1:8080/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"gemma-4-e2b","messages":[{"role":"user","content":"Say hello."}],
@@ -977,7 +977,7 @@ adb -s <device-serial> forward tcp:8080 tcp:8080
 # install if needed
 adb -s <device-serial> install -r -t app/app/build/outputs/apk/debug/app-debug.apk
 # start the activity once (or reboot with the screen unlocked)
-adb -s <device-serial> shell am start -n org.phononai.app/.MainActivity
+adb -s <device-serial> shell am start -n org.lilim.app/.MainActivity
 # then re-run items 4–8 above
 ```
 

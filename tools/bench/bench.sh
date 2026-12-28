@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# phonon-bench - repeatable sustained-load benchmark harness for the Phonon
+# lilim-bench - repeatable sustained-load benchmark harness for the Lilim
 # phone nodes (llama.cpp servers on Pixel 7 devices).
 #
 # Bash + python3 (stdlib only).  Safe by design:
@@ -52,7 +52,7 @@ TEMP_CMD=""
 
 # --- helpers ---------------------------------------------------------------
 log() { printf '[%s] %s\n' "$(date -u +%H:%M:%S)" "$*" >&2; }
-die() { printf 'phonon-bench: error: %s\n' "$*" >&2; exit 2; }
+die() { printf 'lilim-bench: error: %s\n' "$*" >&2; exit 2; }
 
 usage() {
   cat >&2 <<'EOF'
@@ -131,8 +131,8 @@ done
 
 # --- node presets ----------------------------------------------------------
 case "$NODE" in
-  phone-a) BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"; KEY_FILE="${KEY_FILE:-$HOME/.phonon-key}" ;;
-  phone-b) BASE_URL="${BASE_URL:-http://127.0.0.1:8081}"; KEY_FILE="${KEY_FILE:-$HOME/.phonon-key}" ;;
+  phone-a) BASE_URL="${BASE_URL:-http://127.0.0.1:8080}"; KEY_FILE="${KEY_FILE:-$HOME/.lilim-key}" ;;
+  phone-b) BASE_URL="${BASE_URL:-http://127.0.0.1:8081}"; KEY_FILE="${KEY_FILE:-$HOME/.lilim-key}" ;;
   "") : ;;
   *) die "unknown --node '$NODE' (expected phone-a or phone-b)" ;;
 esac
@@ -151,11 +151,11 @@ fi
 
 # --- concurrency guard: never run two benches against the same node --------
 NODE_TAG="${NODE:-node}"
-LOCKFILE="${TMPDIR:-/tmp}/phonon-bench-${NODE_TAG}.lock"
+LOCKFILE="${TMPDIR:-/tmp}/lilim-bench-${NODE_TAG}.lock"
 if command -v flock >/dev/null 2>&1; then
   exec 9>"$LOCKFILE"
   if ! flock -n 9; then
-    die "another phonon-bench run holds $LOCKFILE (refusing to run in parallel)"
+    die "another lilim-bench run holds $LOCKFILE (refusing to run in parallel)"
   fi
 else
   log "warning: flock not found; cannot guard against concurrent runs"
@@ -309,7 +309,7 @@ run_recovery() {
 
 regime_selected() { case ",$REGIMES," in *",$1,"*) return 0 ;; *) return 1 ;; esac; }
 
-log "phonon-bench starting: node=$NODE_TAG url=$BASE_URL dry_run=$DRY_RUN regimes=$REGIMES"
+log "lilim-bench starting: node=$NODE_TAG url=$BASE_URL dry_run=$DRY_RUN regimes=$REGIMES"
 log "runtime ceiling ${MAX_RUNTIME}s; request timeout ${REQUEST_TIMEOUT}s"
 
 if regime_selected burst; then

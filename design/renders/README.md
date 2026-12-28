@@ -1,4 +1,4 @@
-# Phonon UI renders — observed on device
+# Lilim UI renders — observed on device
 
 Device: stock Pixel 7 (`panther`), serial `<device-serial>`, Android 17.
 Model: `Qwen3.5-2B-Q4_K_M.gguf`, 32,768 context.
@@ -78,7 +78,7 @@ device-report export on the same Pixel 7.
 because the phone has accounts:
 
 ```
-$ adb -s <device-serial> shell dpm set-device-owner org.phononai.app/.PhononDeviceAdmin
+$ adb -s <device-serial> shell dpm set-device-owner org.lilim.app/.LilimDeviceAdmin
 
 Exception occurred while executing 'set-device-owner':
 java.lang.IllegalStateException: Not allowed to set the device owner because there are already some accounts on the device.
@@ -96,13 +96,13 @@ Provisioning steps, QR payload, and per-OEM battery notes are in
 Foreground, state `ready`:
 
 ```
-Window #9 ... org.phononai.app/org.phononai.app.MainActivity
+Window #9 ... org.lilim.app/org.lilim.app.MainActivity
     fl=KEEP_SCREEN_ON LAYOUT_IN_SCREEN LAYOUT_INSET_DECOR SPLIT_TOUCH ...
 
 Wake Locks: size=2
-  PARTIAL_WAKE_LOCK      'Phonon::llama-server' ...
+  PARTIAL_WAKE_LOCK      'Lilim::llama-server' ...
   SCREEN_BRIGHT_WAKE_LOCK 'WindowManager/displayId:0' ON_AFTER_RELEASE ...
-      ws=WorkSource{10415 org.phononai.app}
+      ws=WorkSource{10415 org.lilim.app}
 ```
 
 After `KEYCODE_HOME`, the launcher became the focused app, the

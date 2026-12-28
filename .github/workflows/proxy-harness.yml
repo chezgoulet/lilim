@@ -7,12 +7,12 @@ name: proxy-harness
 on:
   push:
     paths:
-      - 'app/app/src/main/java/org/phononai/app/ApiServer.kt'
+      - 'app/app/src/main/java/org/lilim/app/ApiServer.kt'
       - 'tools/proxy-harness/**'
       - '.github/workflows/proxy-harness.yml'
   pull_request:
     paths:
-      - 'app/app/src/main/java/org/phononai/app/ApiServer.kt'
+      - 'app/app/src/main/java/org/lilim/app/ApiServer.kt'
       - 'tools/proxy-harness/**'
       - '.github/workflows/proxy-harness.yml'
 

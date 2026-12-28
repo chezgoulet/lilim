@@ -1,12 +1,12 @@
-# phonon-bench
+# lilim-bench
 
-A repeatable sustained-load benchmark harness for the **Phonon** phone nodes —
+A repeatable sustained-load benchmark harness for the **Lilim** phone nodes —
 two Pixel 7 phones serving `Qwen3.5-2B` at 32K context over the LAN:
 
 | node    | base URL                    | key file            |
 |---------|-----------------------------|---------------------|
-| phone-a | `http://127.0.0.1:8080`      | `$HOME/.phonon-key` |
-| phone-b | `http://127.0.0.1:8081`      | `$HOME/.phonon-key` |
+| phone-a | `http://127.0.0.1:8080`      | `$HOME/.lilim-key` |
+| phone-b | `http://127.0.0.1:8081`      | `$HOME/.lilim-key` |
 
 Each node runs an OpenAI-compatible `llama.cpp` server (Vulkan backend on Mali)
 and requires `Authorization: Bearer <key>`.
@@ -59,7 +59,7 @@ Artefacts are written to `results/<node>_<utc-stamp>/`.
 ./run_local_tests.sh                     # syntax + compile + dry-run + unit tests
 ./bench.sh --node phone-a --dry-run \
   --sustained-seconds 6 --sustained-tokens 32 \
-  --recovery-idle 3 --burst-tokens 16 --outdir /tmp/phonon-demo
+  --recovery-idle 3 --burst-tokens 16 --outdir /tmp/lilim-demo
 ```
 
 `--dry-run` performs **no network I/O and needs no key file** — it emits
@@ -95,7 +95,7 @@ Recorded for every generation:
 | `temp_c`            | battery temperature sampled at generation time |
 
 Prefill/decode come from the server's own `timings` block (see
-`docs/measurement.md` in the `phonon-new` repo: the raw `llama-bench` loop has
+`docs/measurement.md` in the `lilim-new` repo: the raw `llama-bench` loop has
 been measured at roughly **2×** the real server's decode rate, so the server is
 the source of truth). Each request sends `"cache_prompt": false` so prefill is a
 real prefill and not a cache hit. If a server omits `timings`, decode falls back

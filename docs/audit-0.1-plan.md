@@ -141,7 +141,7 @@ serving after the operator pressed Stop.
 derive `wantServer` from it rather than from `autoStart` alone. Boot still
 honours `autoStart`; an explicit stop overrides both until an explicit start.
 
-**Proof.** Device: Stop serving, `adb shell am force-stop org.phononai.app`,
+**Proof.** Device: Stop serving, `adb shell am force-stop org.lilim.app`,
 relaunch, confirm it stays stopped; then Start and confirm it survives the same
 treatment.
 
@@ -208,7 +208,7 @@ the model list still refreshes after a download.
 
 ### 1. The sidecar record — approved, with provenance
 
-Each model gets a sibling record, `<name>.phonon`, written only after the
+Each model gets a sibling record, `<name>.lilim`, written only after the
 download has been size- and hash-checked:
 
 ```json
@@ -235,7 +235,7 @@ Hugging Face — that guarantee is the catalog hash compiled into the signed APK
 which is the anchor. The record's value is speed (no re-hashing 3 GB on every
 start) and rollback resistance (a replaced model no longer matches its record).
 
-A `.phonon` record that fails verification causes the model to be re-hashed; a
+A `.lilim` record that fails verification causes the model to be re-hashed; a
 hash mismatch deletes it.
 
 ### 2. Rate limits — generous by default, configurable

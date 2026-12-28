@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Provision a phone as a Phonon inference node.
+# Provision a phone as a Lilim inference node.
 #
 #   ./provision_phone.sh <serial> <host_port> <alias> [model_url]
 #
@@ -25,7 +25,7 @@ MODEL_URL="${4:-http://127.0.0.1:9002/Qwen3.5-2B-Q4_K_M.gguf}"
 MODEL_NAME="$(basename "$MODEL_URL")"
 APK="${APK:-$(dirname "$0")/../app/app/build/outputs/apk/debug/app-debug.apk}"
 CONTEXT="${CONTEXT:-32768}"
-DEVICE_MODEL_DIR="/data/user/0/org.phononai.app/files/models"
+DEVICE_MODEL_DIR="/data/user/0/org.lilim.app/files/models"
 
 say() { printf '%s\n' "==> $*"; }
 
@@ -46,19 +46,19 @@ adb -s "$SERIAL" reverse tcp:9002 tcp:9002 >/dev/null
 say "start the app and its operator port"
 adb -s "$SERIAL" forward --remove "tcp:${HOST_PORT}" >/dev/null 2>&1 || true
 adb -s "$SERIAL" forward "tcp:${HOST_PORT}" tcp:8080 >/dev/null
-adb -s "$SERIAL" shell am start -n org.phononai.app/.MainActivity >/dev/null 2>&1 || true
+adb -s "$SERIAL" shell am start -n org.lilim.app/.MainActivity >/dev/null 2>&1 || true
 for _ in $(seq 1 30); do
   curl -s -m 2 "http://127.0.0.1:${HOST_PORT}/health" >/dev/null 2>&1 && break
   sleep 1
 done
 
-have_model=$(adb -s "$SERIAL" shell "run-as org.phononai.app ls ${DEVICE_MODEL_DIR}/${MODEL_NAME} 2>/dev/null" | tr -d '\r')
+have_model=$(adb -s "$SERIAL" shell "run-as org.lilim.app ls ${DEVICE_MODEL_DIR}/${MODEL_NAME} 2>/dev/null" | tr -d '\r')
 if [ -z "$have_model" ]; then
   say "download ${MODEL_NAME}"
   curl -s -m 10 -X POST "http://127.0.0.1:${HOST_PORT}/model/download" \
     -H 'Content-Type: application/json' -d "{\"url\":\"${MODEL_URL}\"}" >/dev/null
   for _ in $(seq 1 240); do
-    size=$(adb -s "$SERIAL" shell "run-as org.phononai.app ls -l ${DEVICE_MODEL_DIR}/${MODEL_NAME} 2>/dev/null | awk '{print \$4}'" | tr -d '\r')
+    size=$(adb -s "$SERIAL" shell "run-as org.lilim.app ls -l ${DEVICE_MODEL_DIR}/${MODEL_NAME} 2>/dev/null | awk '{print \$4}'" | tr -d '\r')
     [ -n "$size" ] && { say "downloaded: ${size} bytes"; break; }
     sleep 2
   done

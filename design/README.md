@@ -1,4 +1,4 @@
-# Phonon app — visual design
+# Lilim app — visual design
 
 The app is styled in **CORE**: a thermal-readout identity — hard edges,
 condensed uppercase display type, and the BENCH mark. Two grounds, light and
@@ -6,8 +6,8 @@ dark, following the system setting.
 
 `mock.html` and `renders/` in this directory predate CORE: they describe the
 Hermes-Vox-derived dark theme that shipped up to 0.1.18. They are kept as
-history, not as the target. `app/app/src/main/java/org/phononai/app/ui/theme/
-PhononTheme.kt` is the token source of truth.
+history, not as the target. `app/app/src/main/java/org/lilim/app/ui/theme/
+LilimTheme.kt` is the token source of truth.
 
 ## Tokens
 
@@ -28,7 +28,7 @@ PhononTheme.kt` is the token source of truth.
 | danger | `#FF5A5F` | `#B3122E` |
 | heat bands | `#3B1F6E` `#C2185B` `#FF6B00` `#FFD166` | `#6C4AE8` `#D81B60` `#EF6C00` `#FFC043` |
 
-Screens read colours through `PhononColors`, whose properties are composable
+Screens read colours through `LilimColors`, whose properties are composable
 getters over a `CompositionLocal` palette. Nothing hardcodes a hex value.
 
 ## Type
@@ -95,7 +95,7 @@ the phone is for.
 ## Avatar (borrowed from Hermes Vox)
 
 `AvatarView.kt` and `VisualStyle.kt` from `hermes-vox` (Apache-2.0, same author)
-are ported into `org.phononai.app.ui.avatar`. The particle system is kept
+are ported into `org.lilim.app.ui.avatar`. The particle system is kept
 intact; only the package and the state wiring change.
 
 State mapping:

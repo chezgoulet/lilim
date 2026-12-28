@@ -3,7 +3,7 @@
 # build and prove that ggml_backend_load_all() discovers the per-ISA CPU
 # variants by looking beside the running executable.
 set -euo pipefail
-ROOT=/home/c/phonon
+ROOT=/home/c/lilim
 SRC=$ROOT/third_party/llama.cpp
 B=/home/c/ggml-host-build
 cmake -S "$SRC" -B "$B" \

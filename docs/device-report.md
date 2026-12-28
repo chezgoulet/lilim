@@ -7,15 +7,15 @@ The same report is written to the app's external files directory before the
 preview opens:
 
 ```
-/sdcard/Android/data/org.phononai.app/files/phonon-device-report.txt
-/sdcard/Android/data/org.phononai.app/files/phonon-device-report.json
+/sdcard/Android/data/org.lilim.app/files/lilim-device-report.txt
+/sdcard/Android/data/org.lilim.app/files/lilim-device-report.json
 ```
 
 Pull it without root:
 
 ```bash
 adb -s <serial> shell cat \
-  /sdcard/Android/data/org.phononai.app/files/phonon-device-report.txt \
+  /sdcard/Android/data/org.lilim.app/files/lilim-device-report.txt \
   > pixel-7-report.txt
 ```
 
@@ -100,7 +100,7 @@ It is previewed, then copyable or shareable, and written next to the other files
 for a pull:
 
 ```
-/sdcard/Android/data/org.phononai.app/files/phonon-<soc>.yaml
+/sdcard/Android/data/org.lilim.app/files/lilim-<soc>.yaml
 ```
 
 The same YAML is embedded in the device report JSON under `field_report`, so one

@@ -12,7 +12,7 @@
 #include <unistd.h>
 
 JNIEXPORT jint JNICALL
-Java_org_phononai_app_DebugEvict_nativeFadviseDontNeed(
+Java_org_lilim_app_DebugEvict_nativeFadviseDontNeed(
         JNIEnv *env, jclass clazz, jstring jpath) {
     const char *path = (*env)->GetStringUTFChars(env, jpath, NULL);
     if (path == NULL) return -1;

@@ -1,4 +1,4 @@
-Phonon
+Lilim AI
 Copyright 2026 Christopher Goulet
 
 This product includes software developed by third parties. Their notices follow.
@@ -43,7 +43,7 @@ UI to display server state.
 Hermes Vox motion vocabulary
 https://github.com/chezgoulet/hermes-vox
 Licence: Apache License 2.0
-Motion vocabulary adapted for the Phonon UI. The colour tokens it shipped with
+Motion vocabulary adapted for the Lilim AI UI. The colour tokens it shipped with
 were replaced by the CORE palette in 0.1.19; the avatar and its motion language
 remain.
 --------------------------------------------------------------------------------
@@ -164,6 +164,6 @@ Licence: Apache License 2.0
 Caduceus chat template (optional, user-installed)
 https://github.com/Stacey2911/hermes-local-ai-stack
 Licence: Apache License 2.0 at the time of writing; verify before redistributing.
-Phonon does not bundle it. If it is ever vendored, its licence text and
+Lilim AI does not bundle it. If it is ever vendored, its licence text and
 attribution must be reproduced here.
 --------------------------------------------------------------------------------

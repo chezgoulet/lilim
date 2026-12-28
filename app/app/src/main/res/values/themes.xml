@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- CORE paper ground; the night variant is in values-night. -->
-    <style name="Theme.Phonon" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@color/phonon_ground</item>
-        <item name="android:colorBackground">@color/phonon_ground</item>
+    <style name="Theme.Lilim" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/lilim_ground</item>
+        <item name="android:colorBackground">@color/lilim_ground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>

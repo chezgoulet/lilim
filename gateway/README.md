@@ -13,7 +13,7 @@ with `--network host` so that address is the same inside it.
 adb -s <serial> forward tcp:8080 tcp:8080
 KEY=$(openssl rand -hex 32); printf '%s' "$KEY" > ~/.litellm-key; chmod 600 ~/.litellm-key
 
-docker run -d --name phonon-litellm --network host \
+docker run -d --name lilim-litellm --network host \
   -e LITELLM_MASTER_KEY="$KEY" \
   -v "$PWD/gateway/litellm-bench.yaml:/app/config.yaml:ro" \
   ghcr.io/berriai/litellm:main-latest \
