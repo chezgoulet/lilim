@@ -1,10 +1,20 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.ListProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFiles
+import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
+import java.util.Collections
+import java.util.zip.ZipFile
 
 plugins {
     id("com.android.application")
@@ -105,6 +115,16 @@ android {
             useLegacyPackaging = true
         }
     }
+
+    // Native llama.cpp libraries are resolved from the built outputs by the
+    // per-variant prepare*NativeLibs tasks below and added as generated jniLibs
+    // sources. Do not let AGP implicitly package an unchecked copy from
+    // src/main/jniLibs.
+    sourceSets {
+        getByName("main") {
+            jniLibs.directories.clear()
+        }
+    }
 }
 
 dependencies {
@@ -160,6 +180,150 @@ abstract class GenerateVersionChangelog : DefaultTask() {
     }
 }
 
+/**
+ * Resolve the llama.cpp build output into a generated jniLibs tree.
+ *
+ * Release builds are strict: every library listed in app/native-libs.required
+ * must be present before packaging, and the server executable is renamed to
+ * libllama-server.so so Android extracts it. Debug builds remain permissive so
+ * a source-only checkout can still assemble and run JVM tests.
+ */
+abstract class PrepareNativeLibs : DefaultTask() {
+    @get:InputDirectory
+    @get:Optional
+    abstract val sourceDir: DirectoryProperty
+
+    @get:Input
+    abstract val sourcePath: Property<String>
+
+    @get:Input
+    abstract val requiredLibs: ListProperty<String>
+
+    @get:Input
+    abstract val strict: Property<Boolean>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun prepare() {
+        val abiDir = outputDir.get().asFile.resolve("arm64-v8a")
+        if (abiDir.exists()) abiDir.deleteRecursively()
+        abiDir.mkdirs()
+
+        val src = sourceDir.orNull?.asFile
+        if (src == null || !src.isDirectory) {
+            if (strict.get()) {
+                throw GradleException(
+                    "release build cannot find llama.cpp native libraries at ${sourcePath.get()}.\n" +
+                        "Build them first with ./app/build-native.sh (or set PHONON_NATIVE_BUILD), then rebuild.",
+                )
+            }
+            return
+        }
+
+        fun sourceFileFor(name: String): File? {
+            if (name == "libllama-server.so") {
+                val exe = File(src, "llama-server")
+                if (exe.isFile) return exe
+                val renamed = File(src, name)
+                if (renamed.isFile) return renamed
+                return null
+            }
+            return File(src, name).takeIf { it.isFile }
+        }
+
+        val missing = requiredLibs.get().filter { sourceFileFor(it) == null }
+        if (missing.isNotEmpty() && strict.get()) {
+            throw GradleException(
+                "release build requires llama.cpp native libraries in ${src.absolutePath}; " +
+                    "missing: ${missing.joinToString(", ")}.\n" +
+                    "Rebuild with ./app/build-native.sh (GGML_CPU_ALL_VARIANTS=ON + GGML_BACKEND_DL=ON) " +
+                    "or run ./app/sync-native.sh with a complete build.",
+            )
+        }
+
+        val libs = src.listFiles { f -> f.isFile && f.name.startsWith("lib") && f.name.endsWith(".so") }
+            ?.sortedBy { it.name }
+            .orEmpty()
+        val builtServer = File(src, "llama-server")
+        for (lib in libs) {
+            if (lib.name == "libllama-server.so" && builtServer.isFile) continue
+            copyNative(lib, File(abiDir, lib.name))
+        }
+        if (builtServer.isFile) {
+            copyNative(builtServer, File(abiDir, "libllama-server.so"))
+        } else {
+            val renamed = File(src, "libllama-server.so")
+            if (renamed.isFile) copyNative(renamed, File(abiDir, "libllama-server.so"))
+        }
+    }
+
+    private fun copyNative(from: File, to: File) {
+        from.copyTo(to, overwrite = true)
+        try {
+            Files.setPosixFilePermissions(
+                to.toPath(),
+                PosixFilePermissions.fromString("rwxr-xr-x"),
+            )
+        } catch (_: UnsupportedOperationException) {
+            to.setReadable(true, false)
+            to.setWritable(true, false)
+            to.setExecutable(true, false)
+        }
+    }
+}
+
+/**
+ * Inspect the final release APK zip and reject any missing llama native
+ * library under lib/arm64-v8a. Runs after assembleRelease and is also directly
+ * invocable as verifyReleaseApkNativeLibs.
+ */
+abstract class VerifyReleaseApkNativeLibs : DefaultTask() {
+    @get:Internal
+    abstract val apkDir: DirectoryProperty
+
+    @get:Input
+    abstract val requiredLibs: ListProperty<String>
+
+    @TaskAction
+    fun verify() = verifyApk()
+
+    fun verifyApk() {
+        val dir = apkDir.get().asFile
+        val apks = if (dir.isDirectory) {
+            dir.walkTopDown()
+                .filter { it.isFile && it.extension == "apk" && !it.name.contains("androidTest") }
+                .sortedBy { it.name }
+                .toList()
+        } else {
+            emptyList()
+        }
+        if (apks.isEmpty()) {
+            throw GradleException(
+                "no release APK found under ${dir.absolutePath}; cannot verify llama.cpp native libraries",
+            )
+        }
+        val required = requiredLibs.get()
+        for (apk in apks) {
+            val entries: Set<String> = ZipFile(apk).use { zip ->
+                Collections.list(zip.entries()).map { it.name }.toSet()
+            }
+            val missing = required.filter { "lib/arm64-v8a/$it" !in entries }
+            if (missing.isNotEmpty()) {
+                throw GradleException(
+                    "release APK ${apk.name} is missing required llama.cpp native libraries " +
+                        "under lib/arm64-v8a: ${missing.joinToString(", ")}",
+                )
+            }
+        }
+        logger.lifecycle(
+            "verified ${required.size} required llama.cpp native libraries in " +
+                apks.joinToString(", ") { it.name },
+        )
+    }
+}
+
 val appVersionCode: Int = android.defaultConfig.versionCode ?: 0
 val changelogPath = "fastlane/metadata/android/en-US/changelogs/$appVersionCode.txt"
 val versionChangelogFile: File = rootProject.projectDir.parentFile?.resolve(changelogPath)
@@ -174,6 +338,75 @@ androidComponents {
             generateVersionChangelog,
             GenerateVersionChangelog::outputDir,
         )
+    }
+}
+
+// --- Native llama.cpp library resolution and release guard ----------------
+
+val nativeLibsManifest: File = rootProject.projectDir.resolve("native-libs.required")
+val requiredNativeLibs: List<String> = nativeLibsManifest.readLines()
+    .map { it.substringBefore('#').trim() }
+    .filter { it.isNotEmpty() }
+
+val repoRoot: File = rootProject.projectDir.parentFile ?: rootProject.projectDir
+val canonicalNativeBin = File(repoRoot, ".native-build/bin")
+val legacyNativeLibs = file("src/main/jniLibs/arm64-v8a")
+
+fun resolveNativeSourceDir(): File {
+    val override = (project.findProperty("lilim.nativeBuild") as String?)
+        ?.takeIf { it.isNotBlank() }
+        ?: System.getenv("PHONON_NATIVE_BUILD")?.takeIf { it.isNotBlank() }
+    if (override != null) {
+        val f = File(override)
+        return when {
+            f.name == "bin" -> f
+            File(f, "bin").isDirectory -> File(f, "bin")
+            File(f, "llama-server").isFile || File(f, "libllama-server.so").isFile -> f
+            else -> File(f, "bin")
+        }
+    }
+    if (canonicalNativeBin.isDirectory) return canonicalNativeBin
+    if (legacyNativeLibs.isDirectory) return legacyNativeLibs
+    return canonicalNativeBin
+}
+
+val nativeSourceDir: File = resolveNativeSourceDir()
+
+androidComponents {
+    onVariants { variant ->
+        val variantCap = variant.name.replaceFirstChar { it.uppercase() }
+        val isRelease = variant.buildType == "release"
+        val prepareNative = tasks.register<PrepareNativeLibs>("prepare${variantCap}NativeLibs") {
+            if (nativeSourceDir.isDirectory) sourceDir.fileValue(nativeSourceDir)
+            sourcePath.set(nativeSourceDir.absolutePath)
+            requiredLibs.set(requiredNativeLibs)
+            strict.set(isRelease)
+            outputDir.set(layout.buildDirectory.dir("generated/nativeLibs/${variant.name}"))
+        }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(
+            prepareNative,
+            PrepareNativeLibs::outputDir,
+        )
+        if (isRelease) {
+            // Fail at the earliest task boundary rather than after compiling
+            // and packaging an APK with missing native binaries.
+            tasks.configureEach {
+                if (name == "preReleaseBuild") dependsOn(prepareNative)
+            }
+        }
+    }
+}
+
+val verifyReleaseApkNativeLibs = tasks.register<VerifyReleaseApkNativeLibs>("verifyReleaseApkNativeLibs") {
+    apkDir.set(layout.buildDirectory.dir("outputs/apk/release"))
+    requiredLibs.set(requiredNativeLibs)
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease") {
+        doLast {
+            verifyReleaseApkNativeLibs.get().verifyApk()
+        }
     }
 }
 

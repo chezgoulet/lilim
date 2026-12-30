@@ -140,6 +140,13 @@ jobs:
           # CI signs without committing secrets. See GAPS.md item "signing config".
           ./app/gradlew -p app --no-daemon :app:assembleRelease
 
+      - name: Verify llama native libraries in release APK
+        run: |
+          set -euo pipefail
+          APK=$(find app/app/build/outputs/apk/release -name '*.apk' | head -n1)
+          test -n "$APK" || { echo "::error::no release APK produced"; exit 1; }
+          ./app/verify-native-libs.sh --apk "$APK"
+
       - name: Verify the APK is signed
         run: |
           set -euo pipefail

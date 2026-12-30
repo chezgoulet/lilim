@@ -82,6 +82,52 @@ only extracts files named `lib*.so`.
 selected ISA backend has dot-product kernels. See `docs/performance.md` for the
 dated measurements and the 0.1.7 correction to the earlier repack attribution.
 
+### Expected native library set
+
+Every release APK must contain these files under `lib/arm64-v8a/` (the list is
+authoritative in `app/native-libs.required` and shared by the sync script, the
+release build and the APK guard):
+
+```
+libllama-server.so
+libggml-base.so
+libggml.so
+libllama.so
+libllama-common.so
+libllama-server-impl.so
+libmtmd.so
+libggml-cpu-android_armv8.0_1.so
+libggml-cpu-android_armv8.2_1.so
+libggml-cpu-android_armv8.2_2.so
+libggml-cpu-android_armv8.6_1.so
+libggml-cpu-android_armv9.0_1.so
+libggml-cpu-android_armv9.2_1.so
+libggml-cpu-android_armv9.2_2.so
+```
+
+`libggml-cpu-android_armv8.0_1.so` through
+`libggml-cpu-android_armv9.2_2.so` are the per-ISA backends picked at load time;
+shipping without them (or without `libllama-server.so`) is a broken APK.
+`PHONON_OPENCL=1` adds the optional `libggml-opencl.so`, which is allowed but
+not required.
+
+`./app/sync-native.sh` defaults to `$PHONON_NATIVE_BUILD/bin` when that
+variable is set, otherwise `<repo>/.native-build/bin` (the output of
+`./app/build-native.sh`). It validates the complete set before touching
+`jniLibs` and fails if a required library or CPU variant is missing.
+
+The Gradle release path resolves these libraries from the built llama.cpp
+outputs (`$PHONON_NATIVE_BUILD/bin` or `<repo>/.native-build/bin`, falling back
+to an already-synced `src/main/jniLibs/arm64-v8a` for local checkouts), validates
+the full set at `preReleaseBuild` before compiling/packaging, and inspects the
+final APK after `assembleRelease`. A missing `.so` is a build failure, not a
+silent two-library APK. The same checks are available standalone:
+
+    ./app/verify-native-libs.sh --source <build/bin>
+    ./app/verify-native-libs.sh --apk <apk>
+    ./app/verify-native-libs.sh --self-test
+    ./app/sync-native.sh --self-test
+
 `.native-build/` and `app/app/src/main/jniLibs/` are both ignored; nothing
 prebuilt is committed.
 

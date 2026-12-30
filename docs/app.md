@@ -79,7 +79,7 @@ app/app/src/main/java/org/lilim/app/
 
 ### Native packaging
 
-`app/sync-native.sh [BUILD_DIR]`, default `$HOME/llama.cpp/build-android-arm64/bin`:
+`app/sync-native.sh [BUILD_DIR]`, default `$PHONON_NATIVE_BUILD/bin` or `<repo>/.native-build/bin` (the output of `app/build-native.sh`):
 
 - copies `llama-server` → `jniLibs/arm64-v8a/libllama-server.so` (Android only
   extracts `lib*.so`);
