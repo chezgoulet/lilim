@@ -57,17 +57,27 @@ object DownloadState {
         if (total >= 0) this.total = total
     }
 
+    /**
+     * Complete the job with the fields of the transfer that actually finished.
+     * Do not guess sizes from another file on disk: after a catalog model with
+     * a vision projector, the last transfer is the mmproj sidecar, and its
+     * url/dest/bytes/total must stay its own.
+     */
     @Synchronized
-    fun success(dest: String) {
+    fun success(url: String, dest: String, bytes: Long, total: Long) {
         active = false
         done = true
         error = null
+        this.url = url
         this.dest = dest
-        val len = java.io.File(dest).length()
-        if (len > 0) {
-            bytes = len
-            total = len
-        }
+        this.bytes = bytes
+        if (total >= 0) this.total = total
+    }
+
+    /** Compatibility overload: keep the current transfer's actual progress. */
+    @Synchronized
+    fun success(dest: String) {
+        success(url, dest, bytes, total)
     }
 
     @Synchronized

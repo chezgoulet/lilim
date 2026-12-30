@@ -55,10 +55,10 @@ for 0.3.0/23 is written and lint-clean, but it has **not yet been submitted**
 - One model per phone at a time, one request in flight per phone.
 - Pixel 7 is the only device with published measurements. Other devices are
   invited as pull requests with their own numbers.
-- Known non-functional 0.3.x bugs: model-download progress JSON misreports the
-  mmproj sidecar; Settings can show a red "will not fit" warning while the node
-  is ready; fresh-worktree builds need native `jniLibs`. These are not fixed in
-  0.3.0.
+- Known non-functional 0.3.x bugs: fresh-worktree builds need native `jniLibs`
+  (not fixed in 0.3.0). The mmproj sidecar download-progress fields and the
+  Settings red "will not fit" warning while the node is ready were fixed after
+  the 0.3.0 tag.
 
 ## Licence
 

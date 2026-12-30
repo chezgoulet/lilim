@@ -93,6 +93,25 @@ object MemoryFit {
      */
     const val TOTAL_MEMORY_BUDGET_PERCENT = 60L
 
+    /**
+     * What the Settings memory line should say. A ready server that is actually
+     * serving this model/context is proof the configuration fits, even though
+     * availMem is now lower because the server holds the weights and KV cache.
+     * That live readiness wins over the instantaneous estimate; otherwise a
+     * healthy server would show a red "will not fit" warning.
+     */
+    enum class DisplayStatus(val wire: String) {
+        SERVING("serving"),
+        FITS("fits"),
+        WILL_NOT_FIT("will_not_fit"),
+    }
+
+    fun displayStatus(fits: Boolean, serving: Boolean): DisplayStatus = when {
+        serving -> DisplayStatus.SERVING
+        fits -> DisplayStatus.FITS
+        else -> DisplayStatus.WILL_NOT_FIT
+    }
+
     enum class DownloadDecision { PROCEED, WARN, REFUSE }
 
     /** What the download route should do with an assessment. */
