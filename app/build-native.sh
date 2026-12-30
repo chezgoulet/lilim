@@ -88,13 +88,16 @@ cmake -S "$SRC" -B "$BUILD" \
 
 cmake --build "$BUILD" -j"$(nproc)" --target llama-server
 
-"$HERE/sync-native.sh" "$BUILD/bin"
-
 # The NDK's toolchain appends -Wl,--build-id=sha1 after our flags, so the note
 # survives every attempt to disable it through CMake. Nothing on Android reads
 # it; removing it here is what makes two checkouts produce identical libraries.
+# Strip the build output before syncing: Gradle's release path resolves native
+# libraries from $BUILD/bin, and jniLibs receives the same stripped bytes.
 OC="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-objcopy"
-for so in "$HERE/app/src/main/jniLibs/arm64-v8a/"*.so; do
+for so in "$BUILD/bin/"*.so "$BUILD/bin/llama-server"; do
+  [[ -f "$so" ]] || continue
   "$OC" --remove-section=.note.gnu.build-id "$so" "$so.nobuildid"
   mv "$so.nobuildid" "$so"
 done
+
+"$HERE/sync-native.sh" "$BUILD/bin"
