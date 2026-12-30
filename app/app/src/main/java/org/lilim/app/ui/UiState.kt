@@ -88,6 +88,8 @@ data class Health(
     val memRequiredBytes: Long,
     val memKvBytes: Long,
     val memFits: Boolean,
+    /** True when a ready server is serving this same model and context. */
+    val memServing: Boolean,
     val thermalSource: String,
     val thermalDetail: String,
     /** fits / tight / does-not-fit / unknown, computed against current memory. */
@@ -205,6 +207,14 @@ fun parseHealth(raw: String): Health {
         memRequiredBytes = j.optLong("mem_required_bytes", 0),
         memKvBytes = j.optLong("mem_kv_estimate_bytes", 0),
         memFits = j.optBoolean("mem_fits", true),
+        memServing = if (j.has("mem_serving")) {
+            j.optBoolean("mem_serving", false)
+        } else {
+            // Older health payloads had no mem_serving: a ready state with a
+            // failing instantaneous estimate is the serving case this warning
+            // must not mislabel.
+            j.optString("state", "loading") == "ready" && !j.optBoolean("mem_fits", true)
+        },
         thermalSource = j.optString("thermal_source", ""),
         thermalDetail = j.optString("thermal_detail", ""),
         contextFitLabel = j.optString("context_fit_label", ""),

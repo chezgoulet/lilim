@@ -286,8 +286,13 @@ local interface. An API key is mandatory whenever it is not loopback; the
 activity will not save an unsafe combination, while `POST /settings` stores it
 and the next start is refused with a visible error. See [`lan.md`](lan.md).
 
-Known non-functional 0.3.x caveat: Settings can show a red "will not fit"
-memory warning while the node is ready; this warning is not fixed in 0.3.0.
+Memory-fit status accounts for live readiness: `/health` reports `mem_serving`
+and `mem_state` (`serving` / `fits` / `will_not_fit`), and a ready server
+serving the same model and context suppresses the transient red "will not fit"
+warning in Settings. A ready server running a different configuration does not.
+Download progress for a catalog entry's vision projector (`mmproj`) is the
+projector's own `url` / `dest` / `bytes` / `total` while it transfers and when
+it finishes.
 
 ### Update banner (#371)
 

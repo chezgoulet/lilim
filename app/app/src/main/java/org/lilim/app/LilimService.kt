@@ -340,11 +340,17 @@ class LilimService : Service(), ServerManager.Listener, ApiHandler {
             ?.let { entry -> File(modelFile.parentFile, entry.mmprojFileName) }
             ?.takeIf { it.isFile }?.length() ?: 0L
         val fit = MemoryFit.check(this, modelFile.length(), mmprojBytes, settings.contextSize)
+        val servingThisModel = server.isServing(modelFile.name, settings.contextSize) && !isRestarting()
+        val memStatus = MemoryFit.displayStatus(fit.fits, servingThisModel)
         json.put("mem_avail_bytes", fit.availBytes)
         json.put("mem_avail_gb", MemoryFit.gb(fit.availBytes))
         json.put("mem_required_bytes", fit.requiredBytes)
         json.put("mem_kv_estimate_bytes", fit.kvBytes)
-        json.put("mem_fits", fit.fits)
+        // Effective status for the Settings warning: a ready server serving
+        // this model/context wins over a transient availMem shortfall.
+        json.put("mem_fits", memStatus != MemoryFit.DisplayStatus.WILL_NOT_FIT)
+        json.put("mem_serving", memStatus == MemoryFit.DisplayStatus.SERVING)
+        json.put("mem_state", memStatus.wire)
         json.put("thermal_source", thermalSource.name.lowercase())
         json.put("thermal_detail", thermalDetail)
         json.put("thermal_user_override", settings.thermalUserOverride)
@@ -543,8 +549,20 @@ class LilimService : Service(), ServerManager.Listener, ApiHandler {
         thread(name = "lilim-download", isDaemon = true) {
             try {
                 val expectedSha = entryId?.let { ModelCatalog.byId(it) }?.sha256
-                ModelDownloader(this).download(chosen, dest, expectedSha, entryId) { done, total ->
+                // Track the last transfer's actual callback values. The final
+                // success state must report exactly what was transferred, not
+                // re-derive a size from a different file on disk.
+                var lastUrl = chosen
+                var lastDest = dest.absolutePath
+                var lastBytes = 0L
+                var lastTotal = -1L
+                fun record(done: Long, total: Long) {
+                    lastBytes = done
+                    if (total >= 0) lastTotal = total
                     DownloadState.progress(done, total)
+                }
+                ModelDownloader(this).download(chosen, dest, expectedSha, entryId) { done, total ->
+                    record(done, total)
                 }
                 val entry = entryId?.let { ModelCatalog.byId(it) }
                 // Vision needs the projector next to the weights; without it
@@ -552,10 +570,14 @@ class LilimService : Service(), ServerManager.Listener, ApiHandler {
                 if (entry != null && entry.mmprojUrl.isNotBlank()) {
                     val projector = File(modelsDir, entry.mmprojFileName)
                     if (!projector.isFile || projector.length() != entry.mmprojSizeBytes) {
+                        lastUrl = entry.mmprojUrl
+                        lastDest = projector.absolutePath
+                        lastBytes = 0L
+                        lastTotal = -1L
                         DownloadState.begin(entry.mmprojUrl, projector.absolutePath)
                         ModelDownloader(this).download(
                             entry.mmprojUrl, projector, entry.mmprojSha256, entryId,
-                        ) { done, total -> DownloadState.progress(done, total) }
+                        ) { done, total -> record(done, total) }
                         Log.i(TAG, "vision projector ready: ${projector.absolutePath}")
                     }
                 }
@@ -566,7 +588,7 @@ class LilimService : Service(), ServerManager.Listener, ApiHandler {
                 } else {
                     settings.modelPath = dest.absolutePath
                 }
-                DownloadState.success(dest.absolutePath)
+                DownloadState.success(lastUrl, lastDest, lastBytes, lastTotal)
                 Log.i(TAG, "download complete: ${dest.absolutePath} (${dest.length()} bytes)")
                 val relaunch = synchronized(settings.configLock) {
                     // If the server was running, it is running the previous

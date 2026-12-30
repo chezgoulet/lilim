@@ -151,4 +151,55 @@ class DownloadMemoryFitTest {
         assertEquals(MemoryFit.DownloadDecision.WARN, assessment.decision)
         assertFalse(JSONObject(MemoryFit.warningJson(assessment)).has("error"))
     }
+
+    @Test
+    fun liveServingStateSuppressesTheTransientMemoryWarning() {
+        // A ready server is holding the weights and KV cache, so availMem can
+        // look too small for the same model that is demonstrably serving.
+        assertEquals(
+            MemoryFit.DisplayStatus.SERVING,
+            MemoryFit.displayStatus(fits = false, serving = true),
+        )
+        assertEquals(
+            MemoryFit.DisplayStatus.WILL_NOT_FIT,
+            MemoryFit.displayStatus(fits = false, serving = false),
+        )
+        assertEquals(
+            MemoryFit.DisplayStatus.FITS,
+            MemoryFit.displayStatus(fits = true, serving = false),
+        )
+    }
+
+    @Test
+    fun healthWhileReadyIsParsedAsServingAndNotARedWarning() {
+        // New payload: explicit mem_serving.
+        val serving = org.lilim.app.ui.parseHealth(
+            """{"state":"ready","mem_fits":true,"mem_serving":true,"mem_avail_gb":"1.10","mem_required_bytes":1440000000}""",
+        )
+        assertTrue(serving.memServing)
+        assertEquals(
+            MemoryFit.DisplayStatus.SERVING,
+            MemoryFit.displayStatus(serving.memFits, serving.memServing),
+        )
+
+        // Older payload without mem_serving: ready + failed estimate is serving.
+        val legacy = org.lilim.app.ui.parseHealth(
+            """{"state":"ready","mem_fits":false,"mem_avail_gb":"1.10"}""",
+        )
+        assertTrue(legacy.memServing)
+        assertEquals(
+            MemoryFit.DisplayStatus.SERVING,
+            MemoryFit.displayStatus(legacy.memFits, legacy.memServing),
+        )
+
+        // Ready for another configuration is not proof for this one.
+        val mismatch = org.lilim.app.ui.parseHealth(
+            """{"state":"ready","mem_fits":false,"mem_serving":false}""",
+        )
+        assertFalse(mismatch.memServing)
+        assertEquals(
+            MemoryFit.DisplayStatus.WILL_NOT_FIT,
+            MemoryFit.displayStatus(mismatch.memFits, mismatch.memServing),
+        )
+    }
 }

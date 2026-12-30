@@ -89,7 +89,7 @@ blockers recorded there are closed in the repository.
   behaviour in the description and `MaintainerNotes` instead.
 - Models are downloaded on user request and are data, not executables; Qwen3.5,
   Gemma 4, MiniCPM5, Granite and Nemotron are all permissively licensed.
-- Known non-functional 0.3.x bugs are logged and not fixed in 0.3.0:
-  model-download progress JSON misreports the mmproj sidecar; Settings can show
-  a red "will not fit" warning while ready; fresh-worktree builds need native
-  `jniLibs`.
+- Known non-functional 0.3.x bugs: fresh-worktree builds need native `jniLibs`
+  (not fixed in 0.3.0). The mmproj sidecar download-progress fields and the
+  Settings red "will not fit" warning while ready were fixed after the 0.3.0
+  tag.

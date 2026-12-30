@@ -2625,15 +2625,24 @@ private fun SettingsScreen(
             )
             health?.let { h ->
                 Spacer(Modifier.height(4.dp))
+                val memStatus = MemoryFit.displayStatus(h.memFits, h.memServing)
                 Text(
-                    if (h.memFits) {
-                        "Memory: fits — needs ~${MemoryFit.gb(h.memRequiredBytes)} GB, " +
-                            "${h.memAvailGb} GB available now"
-                    } else {
-                        "Memory: will not fit — needs ~${MemoryFit.gb(h.memRequiredBytes)} GB, " +
-                            "only ${h.memAvailGb} GB available now. Use a smaller model or context."
+                    when (memStatus) {
+                        MemoryFit.DisplayStatus.SERVING ->
+                            "Memory: serving — needs ~${MemoryFit.gb(h.memRequiredBytes)} GB, " +
+                                "${h.memAvailGb} GB available now"
+                        MemoryFit.DisplayStatus.FITS ->
+                            "Memory: fits — needs ~${MemoryFit.gb(h.memRequiredBytes)} GB, " +
+                                "${h.memAvailGb} GB available now"
+                        MemoryFit.DisplayStatus.WILL_NOT_FIT ->
+                            "Memory: will not fit — needs ~${MemoryFit.gb(h.memRequiredBytes)} GB, " +
+                                "only ${h.memAvailGb} GB available now. Use a smaller model or context."
                     },
-                    color = if (h.memFits) LilimColors.TextDim else LilimColors.Danger,
+                    color = if (memStatus == MemoryFit.DisplayStatus.WILL_NOT_FIT) {
+                        LilimColors.Danger
+                    } else {
+                        LilimColors.TextDim
+                    },
                     fontSize = 12.sp,
                     lineHeight = 17.sp,
                 )

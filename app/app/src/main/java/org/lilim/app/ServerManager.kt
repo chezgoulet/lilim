@@ -177,6 +177,9 @@ class ServerManager(
      */
     @Volatile private var launchedModelName: String? = null
 
+    /** Context size the running child was actually launched with. */
+    @Volatile private var launchedContextSize: Int = 0
+
     /**
      * Stop serving because the device is too warm, without cutting a completion
      * in half. New requests are refused as soon as the state leaves READY; the
@@ -282,6 +285,16 @@ class ServerManager(
         }
     }
 
+    /**
+     * True only when the live child is ready and was launched with this exact
+     * model file and context. Settings may have moved ahead of the running
+     * child, so readiness for a different configuration is not proof for this
+     * one.
+     */
+    fun isServing(modelFileName: String, contextSize: Int): Boolean =
+        state == ServerState.READY && pid > 0 &&
+            launchedModelName == modelFileName && launchedContextSize == contextSize
+
     fun healthJson(batteryTempC: Float?): String {
         val up = if (spawnAtMs > 0 && pid > 0) {
             ((System.currentTimeMillis() - spawnAtMs) / 1_000L).coerceAtLeast(0L)
@@ -360,6 +373,7 @@ class ServerManager(
 
     private fun launchLocked(gen: Int) {
         launchedModelName = File(settings.modelPath).name
+        launchedContextSize = settings.contextSize
         val bin = File(context.applicationInfo.nativeLibraryDir, BIN_NAME)
         if (!bin.isFile) {
             lastError = "missing native binary: ${bin.absolutePath}"
